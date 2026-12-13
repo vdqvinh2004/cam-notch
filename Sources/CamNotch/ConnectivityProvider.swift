@@ -1,0 +1,158 @@
+import CoreBluetooth
+import IOBluetooth
+import Observation
+import CamNotchCore
+import MediaBridge
+
+@MainActor @Observable
+final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
+    private(set) var requested = false
+    private(set) var devices: [ConnectedPeripheral] = []
+    private(set) var status = tr("Monitoring is off.")
+    var noticesEnabled = true
+    private(set) var restoresOnLaunch: Bool
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored var changed: (([ConnectivityChange]) -> Void)?
+    @ObservationIgnored var sampled: (([ConnectedPeripheral]) -> Void)?
+    @ObservationIgnored private var central: CBCentralManager?
+    @ObservationIgnored private var polling: Task<Void, Never>?
+    @ObservationIgnored private var connectNotification: IOBluetoothUserNotification?
+    @ObservationIgnored private var disconnectNotifications: [IOBluetoothUserNotification] = []
+    @ObservationIgnored private var changes = ConnectivityChanges()
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        restoresOnLaunch = defaults.bool(forKey: "connectivity.monitoring.enabled")
+        super.init()
+    }
+
+    /// Explicit user action; creating the manager can request Bluetooth permission.
+    func start() {
+        restoresOnLaunch = true
+        defaults.set(true, forKey: "connectivity.monitoring.enabled")
+        begin()
+    }
+
+    func restoreIfAuthorized() {
+        guard restoresOnLaunch else { return }
+        guard CBCentralManager.authorization == .allowedAlways else {
+            status = tr("Monitoring preference saved. Enable to review Bluetooth access; no permission is requested automatically.")
+            return
+        }
+        begin()
+    }
+
+    func disable() {
+        restoresOnLaunch = false
+        defaults.set(false, forKey: "connectivity.monitoring.enabled")
+        stop()
+    }
+
+    private func begin() {
+        guard !requested else { return }
+        requested = true
+        status = tr("Waiting for Bluetooth authorization and power state.")
+        central = CBCentralManager(delegate: self, queue: .main,
+                                  options: [CBCentralManagerOptionShowPowerAlertKey: false])
+    }
+
+    nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        let state = central.state.rawValue
+        let identity = ObjectIdentifier(central)
+        Task { @MainActor [weak self] in
+            guard let self, let current = self.central, ObjectIdentifier(current) == identity else { return }
+            self.update(state: state)
+        }
+    }
+
+    private func update(state: Int) {
+        guard requested else { return }
+        polling?.cancel()
+        polling = nil
+        unregisterNotifications()
+        devices = []
+        changes.reset()
+        switch CBManagerState(rawValue: state) {
+        case .poweredOn:
+            guard CBCentralManager.authorization == .allowedAlways else {
+                status = tr("Bluetooth access is unavailable. Check System Settings → Privacy & Security → Bluetooth.")
+                return
+            }
+            status = tr("Monitoring paired Bluetooth devices. Battery values may be cached or unavailable.")
+            refresh()
+            // Connections and disconnections are notified; only battery levels, which change slowly, are polled.
+            connectNotification = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(bluetoothConnected(_:device:)))
+            polling = Task { [weak self] in
+                while !Task.isCancelled {
+                    do { try await Task.sleep(for: .seconds(60)) } catch { return }
+                    guard !Task.isCancelled else { return }
+                    self?.refresh()
+                }
+            }
+        case .poweredOff: status = tr("Bluetooth is off. No device state is assumed.")
+        case .unauthorized: status = tr("Bluetooth access was denied. Enable it in System Settings to monitor devices.")
+        case .unsupported: status = tr("Bluetooth monitoring is unsupported on this Mac.")
+        default: status = tr("Bluetooth is not ready.")
+        }
+    }
+
+    /// Also called once for every device already connected when registering.
+    @objc private func bluetoothConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        if let disconnect = device.register(forDisconnectNotification: self, selector: #selector(bluetoothDisconnected(_:device:))) {
+            disconnectNotifications.append(disconnect)
+        }
+        refresh()
+        // A device reports its battery a moment after it connects.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            self?.refresh()
+        }
+    }
+    @objc private func bluetoothDisconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        note.unregister()
+        disconnectNotifications.removeAll { $0 === note }
+        refresh()
+    }
+    private func unregisterNotifications() {
+        connectNotification?.unregister(); connectNotification = nil
+        disconnectNotifications.forEach { $0.unregister() }; disconnectNotifications = []
+    }
+
+    private func refresh() {
+        guard requested, central?.state == .poweredOn,
+              CBCentralManager.authorization == .allowedAlways else {
+            devices = []
+            changes.reset()
+            status = tr("Bluetooth state or authorization is unavailable. No device state is assumed.")
+            return
+        }
+        // No inquiry, scan, connection, pairing or route selection. IDs/names remain memory-only.
+        let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
+        let connected = paired.prefix(64).compactMap { device -> ConnectedPeripheral? in
+            guard device.isConnected(), let address = device.addressString else { return nil }
+            let raw = CNReadBluetoothBattery(device)
+            let battery = PeripheralBattery(values: raw.mapValues(\.intValue))
+            return ConnectedPeripheral(id: address, name: device.name ?? tr("Bluetooth device"), battery: battery,
+                                       appearance: PeripheralAppearance(majorClass: device.deviceClassMajor,
+                                                                        minorClass: device.deviceClassMinor))
+        }
+        devices = Dictionary(connected.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest }).values
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        sampled?(devices)
+        let events = changes.observe(devices, at: Date())
+        if noticesEnabled && !events.isEmpty { changed?(events) }
+    }
+
+    func stop() {
+        requested = false
+        polling?.cancel()
+        polling = nil
+        unregisterNotifications()
+        central?.delegate = nil
+        central = nil
+        devices = []
+        changes.reset()
+        status = tr("Monitoring is off.")
+        sampled?([])
+    }
+}

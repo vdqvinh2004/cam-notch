@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleIdentifier</key><string>local.camnotch.app</string>
+    <key>CFBundleName</key><string>CamNotch</string>
+    <key>CFBundleDisplayName</key><string>CamNotch</string>
+    <key>CFBundleExecutable</key><string>CamNotch</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>vi</string></array>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Cam Group.</string>
+    <key>LSMinimumSystemVersion</key><string>15.0</string>
+    <key>LSMultipleInstancesProhibited</key><true/>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleIconName</key><string>AppIcon</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>CamNotch reads paired-device connection status and available battery values only when you enable monitoring. It does not scan or pair devices.</string>
+    <key>NSLocationUsageDescription</key><string>CamNotch uses a location fix only when you turn on weather, and sends it to Open-Meteo rounded to about 1 km.</string>
+    <key>NSLocationWhenInUseUsageDescription</key><string>CamNotch uses a location fix only when you turn on weather, and sends it to Open-Meteo rounded to about 1 km.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>CamNotch shows your upcoming events in the notch when you choose to connect Calendar.</string>
+</dict></plist>

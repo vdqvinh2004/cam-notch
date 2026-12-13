@@ -1,0 +1,3807 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ battery %lld%%" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin %@ %lld%%"
+          }
+        }
+      }
+    },
+    "%@ is using the microphone" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đang dùng micrô"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@"
+          }
+        }
+      }
+    },
+    "%@, and %lld more" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ và %lld hoạt động khác"
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        }
+      }
+    },
+    "%lld connected · %lld disconnected" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld đã kết nối · %lld đã ngắt"
+          }
+        }
+      }
+    },
+    "%lld min left" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "còn %lld phút"
+          }
+        }
+      }
+    },
+    "%lld points" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld điểm"
+          }
+        }
+      }
+    },
+    "%lld pt" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt"
+          }
+        }
+      }
+    },
+    "%lld references" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tham chiếu"
+          }
+        }
+      }
+    },
+    "%lld%% chance of precipitation" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khả năng mưa %lld%%"
+          }
+        }
+      }
+    },
+    "%lld%% remaining" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Còn %lld%%"
+          }
+        }
+      }
+    },
+    "%lldm" : {
+      "comment" : "Minutes until an event starts, inside the 26 pt minimal island glyph",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldp"
+          }
+        }
+      }
+    },
+    "-" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "-"
+          }
+        }
+      }
+    },
+    "1 reference" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 tham chiếu"
+          }
+        }
+      }
+    },
+    "A current location is unavailable. Try again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có vị trí hiện tại. Hãy thử lại."
+          }
+        }
+      }
+    },
+    "A native notch for live activities, alerts and quick tools, on this Mac only." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch gốc cho hoạt động trực tiếp, thông báo và công cụ nhanh, chỉ trên máy Mac này."
+          }
+        }
+      }
+    },
+    "About CamNotch" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giới thiệu CamNotch"
+          }
+        }
+      }
+    },
+    "Accent" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màu nhấn"
+          }
+        }
+      }
+    },
+    "Accessibility permission is required. Grant it in System Settings, then explicitly enable again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần quyền Trợ năng. Hãy cấp quyền trong Cài đặt hệ thống rồi bật lại."
+          }
+        }
+      }
+    },
+    "Add Files…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm tệp…"
+          }
+        }
+      }
+    },
+    "Add References" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm tham chiếu"
+          }
+        }
+      }
+    },
+    "After changing the selection, new calendars stay hidden until selected. Calendar identifiers are saved locally; event details are not saved." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau khi đổi lựa chọn, lịch mới sẽ ẩn cho đến khi được chọn. Mã định danh lịch được lưu cục bộ; chi tiết sự kiện không được lưu."
+          }
+        }
+      }
+    },
+    "AirDrop received" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã nhận qua AirDrop"
+          }
+        }
+      }
+    },
+    "All displays" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mọi màn hình"
+          }
+        }
+      }
+    },
+    "Allow CamNotch in System Settings › General › Login Items." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép CamNotch trong Cài đặt hệ thống › Cài đặt chung › Mục đăng nhập."
+          }
+        }
+      }
+    },
+    "Allow while Focus is active or unknown" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép khi Tập trung đang bật hoặc không rõ"
+          }
+        }
+      }
+    },
+    "An app" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một ứng dụng"
+          }
+        }
+      }
+    },
+    "Anyone at your Mac can read the lock screen: turn on only what you are happy to show. Each widget appears only when its source is on in Settings. Widgets sit below the clock, never over the login controls." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ai đứng trước máy Mac cũng đọc được màn hình khoá: chỉ bật những gì bạn sẵn lòng hiển thị. Mỗi widget chỉ xuất hiện khi nguồn dữ liệu của nó đang bật trong Cài đặt. Widget nằm dưới đồng hồ, không bao giờ che phần đăng nhập."
+          }
+        }
+      }
+    },
+    "Apple Weather" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Weather"
+          }
+        }
+      }
+    },
+    "Applied only while Focus observation is explicitly enabled. Unknown is handled conservatively, not as Focus off. System notifications separately follow macOS Focus rules." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ áp dụng khi bạn đã bật theo dõi Tập trung. Trạng thái không rõ được xử lý thận trọng, không coi là Tập trung tắt. Thông báo hệ thống tuân theo quy tắc Tập trung của macOS."
+          }
+        }
+      }
+    },
+    "Artwork" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh bìa"
+          }
+        }
+      }
+    },
+    "Audio call" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gọi thoại"
+          }
+        }
+      }
+    },
+    "Audio output" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu ra âm thanh"
+          }
+        }
+      }
+    },
+    "Battery" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin"
+          }
+        }
+      }
+    },
+    "Battery %lld%%" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin %lld%%"
+          }
+        }
+      }
+    },
+    "Battery fully charged" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin đã sạc đầy"
+          }
+        }
+      }
+    },
+    "Battery levels below %lld%%: %lld. Values may be cached." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị có pin dưới %lld%%: %lld. Giá trị có thể đã cũ."
+          }
+        }
+      }
+    },
+    "Battery unavailable" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thông tin pin"
+          }
+        }
+      }
+    },
+    "Battery values are system-reported and may be cached; freshness cannot be verified. Missing or ambiguous values remain unavailable. No AirPods model is inferred from a device name." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mức pin do hệ thống báo cáo và có thể đã cũ; không thể xác minh độ mới. Giá trị thiếu hoặc không rõ ràng sẽ được để trống. Không suy đoán mẫu AirPods từ tên thiết bị."
+          }
+        }
+      }
+    },
+    "Blocked — enable in System Settings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bị chặn — hãy bật trong Cài đặt hệ thống"
+          }
+        }
+      }
+    },
+    "Bluetooth access is unavailable. Check System Settings → Privacy & Security → Bluetooth." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không truy cập được Bluetooth. Hãy kiểm tra Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Bluetooth."
+          }
+        }
+      }
+    },
+    "Bluetooth access was denied. Enable it in System Settings to monitor devices." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quyền Bluetooth bị từ chối. Hãy bật trong Cài đặt hệ thống để theo dõi thiết bị."
+          }
+        }
+      }
+    },
+    "Bluetooth connected" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã kết nối Bluetooth"
+          }
+        }
+      }
+    },
+    "Bluetooth connections" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối Bluetooth"
+          }
+        }
+      }
+    },
+    "Bluetooth connectivity" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối Bluetooth"
+          }
+        }
+      }
+    },
+    "Bluetooth device" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị Bluetooth"
+          }
+        }
+      }
+    },
+    "Bluetooth device batteries" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin thiết bị Bluetooth"
+          }
+        }
+      }
+    },
+    "Bluetooth devices updated" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã cập nhật thiết bị Bluetooth"
+          }
+        }
+      }
+    },
+    "Bluetooth disconnected" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ngắt Bluetooth"
+          }
+        }
+      }
+    },
+    "Bluetooth is not ready." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth chưa sẵn sàng."
+          }
+        }
+      }
+    },
+    "Bluetooth is off. No device state is assumed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth đang tắt. Không giả định trạng thái thiết bị."
+          }
+        }
+      }
+    },
+    "Bluetooth monitoring is unsupported on this Mac." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy Mac này không hỗ trợ theo dõi Bluetooth."
+          }
+        }
+      }
+    },
+    "Bluetooth state or authorization is unavailable. No device state is assumed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có trạng thái hoặc quyền Bluetooth. Không giả định trạng thái thiết bị."
+          }
+        }
+      }
+    },
+    "Brightness" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Độ sáng"
+          }
+        }
+      }
+    },
+    "Brightness control is unavailable. External displays are not supported by this provider." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không điều khiển được độ sáng. Màn hình ngoài chưa được hỗ trợ."
+          }
+        }
+      }
+    },
+    "Brightness could not be changed (%lld). Check the system controls before retrying." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đổi được độ sáng (%lld). Hãy kiểm tra điều khiển hệ thống trước khi thử lại."
+          }
+        }
+      }
+    },
+    "Brightness notices" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo độ sáng"
+          }
+        }
+      }
+    },
+    "Built-in display" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màn hình tích hợp"
+          }
+        }
+      }
+    },
+    "Calendar" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch"
+          }
+        }
+      }
+    },
+    "Calendar access was not granted. You can change this in System Settings." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa được cấp quyền Lịch. Bạn có thể đổi trong Cài đặt hệ thống."
+          }
+        }
+      }
+    },
+    "Calendar and media" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch và nội dung phát"
+          }
+        }
+      }
+    },
+    "Calendar event ended" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện đã kết thúc"
+          }
+        }
+      }
+    },
+    "Calendar event soon" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện sắp diễn ra"
+          }
+        }
+      }
+    },
+    "Calendar event starting" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện đang bắt đầu"
+          }
+        }
+      }
+    },
+    "Calendar event upcoming" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện sắp tới"
+          }
+        }
+      }
+    },
+    "Calendar notices contain counts, not event names. Calendar access and a supported media source are required. Hourly chime is audible when enabled; missed hours are not replayed after wake." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo lịch chỉ hiện số lượng, không hiện tên sự kiện. Cần quyền Lịch và nguồn phát được hỗ trợ. Chuông báo giờ sẽ phát tiếng khi bật; các giờ bị lỡ không phát lại sau khi máy thức."
+          }
+        }
+      }
+    },
+    "Calendar selection could not be saved." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lưu được lựa chọn lịch."
+          }
+        }
+      }
+    },
+    "Calendar, weather and Bluetooth only after you connect them" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch, thời tiết và Bluetooth chỉ hoạt động sau khi bạn kết nối"
+          }
+        }
+      }
+    },
+    "Call" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộc gọi"
+          }
+        }
+      }
+    },
+    "Call in %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang gọi trên %@"
+          }
+        }
+      }
+    },
+    "Calls" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộc gọi"
+          }
+        }
+      }
+    },
+    "CamNotch never locks or unlocks your Mac. Keeping the display on uses more battery; it ends when you unlock or after the time you set." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CamNotch không bao giờ khoá hay mở khoá máy Mac. Giữ màn hình sáng sẽ tốn pin hơn; chế độ này kết thúc khi bạn mở khoá hoặc hết thời gian đã đặt."
+          }
+        }
+      }
+    },
+    "CamNotch observes changes without intercepting keys. The macOS HUD keeps working alongside it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CamNotch theo dõi thay đổi mà không chặn phím. HUD của macOS vẫn hoạt động song song."
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera"
+          }
+        }
+      }
+    },
+    "Camera in use" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera đang được dùng"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "Case" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hộp sạc"
+          }
+        }
+      }
+    },
+    "Channel calibration is unavailable. Use the system controls to establish a level first." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có hiệu chuẩn kênh. Hãy dùng điều khiển hệ thống để đặt mức trước."
+          }
+        }
+      }
+    },
+    "Channel volume is no longer available." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âm lượng kênh không còn khả dụng."
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra cập nhật…"
+          }
+        }
+      }
+    },
+    "Choose Calendars" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn lịch"
+          }
+        }
+      }
+    },
+    "Choose Calendars…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn lịch…"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trời quang"
+          }
+        }
+      }
+    },
+    "Close Window" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng cửa sổ"
+          }
+        }
+      }
+    },
+    "Cloudy" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhiều mây"
+          }
+        }
+      }
+    },
+    "Collapse notch" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn notch"
+          }
+        }
+      }
+    },
+    "Compact island" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Island gọn"
+          }
+        }
+      }
+    },
+    "Connect Calendar…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối Lịch…"
+          }
+        }
+      }
+    },
+    "Connect Weather" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối Thời tiết"
+          }
+        }
+      }
+    },
+    "Connect to use your approximate location." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối để dùng vị trí gần đúng của bạn."
+          }
+        }
+      }
+    },
+    "Connect to use your current location." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối để dùng vị trí hiện tại."
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã kết nối"
+          }
+        }
+      }
+    },
+    "Connected devices" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị đã kết nối"
+          }
+        }
+      }
+    },
+    "Connecting…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang kết nối…"
+          }
+        }
+      }
+    },
+    "Connection notices" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo kết nối"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép"
+          }
+        }
+      }
+    },
+    "Copying" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang sao chép"
+          }
+        }
+      }
+    },
+    "Could not finish the volume change (%lld). Prior channels were restored where possible; check the system balance." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không hoàn tất được thay đổi âm lượng (%lld). Đã khôi phục các kênh trước đó nếu có thể; hãy kiểm tra cân bằng hệ thống."
+          }
+        }
+      }
+    },
+    "Could not move %@. They stay in the tray." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không chuyển được %@. Các mục này vẫn nằm trong khay."
+          }
+        }
+      }
+    },
+    "Cut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cắt"
+          }
+        }
+      }
+    },
+    "Decibel (volume)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decibel (âm lượng)"
+          }
+        }
+      }
+    },
+    "Device" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị"
+          }
+        }
+      }
+    },
+    "Devices" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị"
+          }
+        }
+      }
+    },
+    "Disconnect" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngắt kết nối"
+          }
+        }
+      }
+    },
+    "Disconnected" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ngắt kết nối"
+          }
+        }
+      }
+    },
+    "Disconnected display (main display for now)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màn hình đã ngắt (tạm dùng màn hình chính)"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ qua"
+          }
+        }
+      }
+    },
+    "Display" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màn hình"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
+          }
+        }
+      }
+    },
+    "Download finished" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tải xong"
+          }
+        }
+      }
+    },
+    "Downloading" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải về"
+          }
+        }
+      }
+    },
+    "Downloads and AirDrop" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tải về và AirDrop"
+          }
+        }
+      }
+    },
+    "Drag to a folder" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kéo vào thư mục"
+          }
+        }
+      }
+    },
+    "Drag to a folder to move every file there, or click to choose the folder." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kéo vào một thư mục để chuyển tất cả tệp tới đó, hoặc bấm để chọn thư mục."
+          }
+        }
+      }
+    },
+    "Drizzle" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mưa phùn"
+          }
+        }
+      }
+    },
+    "Drop files here" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thả tệp vào đây"
+          }
+        }
+      }
+    },
+    "Drop files or folders onto the notch to hold them. Drag the stack into a folder to move them all there. Removing one from the tray never moves or deletes the file." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thả tệp hoặc thư mục lên notch để giữ tạm. Kéo chồng tệp vào một thư mục để chuyển tất cả tới đó. Bỏ một mục khỏi khay không bao giờ di chuyển hay xoá tệp."
+          }
+        }
+      }
+    },
+    "Each refresh, about every 30 minutes while on, sends your location rounded to about 1 km to Open-Meteo. Neither the location nor the forecast is saved. Temperatures follow the unit in Language & Region settings." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi lần làm mới (khoảng 30 phút một lần khi bật) sẽ gửi vị trí của bạn, đã làm tròn tới khoảng 1 km, tới Open-Meteo. Vị trí và dự báo không được lưu lại. Đơn vị nhiệt độ theo cài đặt Ngôn ngữ & Vùng."
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa"
+          }
+        }
+      }
+    },
+    "Enable Monitoring" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật theo dõi"
+          }
+        }
+      }
+    },
+    "Enable Notifications…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật thông báo…"
+          }
+        }
+      }
+    },
+    "Enable may request Bluetooth access. Reads paired devices known to macOS without scanning, pairing, playback or audio-route changes. Device names and identifiers stay in memory. Your choice is saved; monitoring resumes at launch only when Bluetooth access is already granted." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bật, ứng dụng có thể xin quyền Bluetooth. Chỉ đọc các thiết bị đã ghép nối mà macOS biết, không quét, ghép nối, phát nhạc hay đổi đường âm thanh. Tên và mã thiết bị chỉ nằm trong bộ nhớ. Lựa chọn của bạn được lưu; việc theo dõi chỉ tiếp tục khi khởi động nếu quyền Bluetooth đã được cấp."
+          }
+        }
+      }
+    },
+    "Expand activity" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng hoạt động"
+          }
+        }
+      }
+    },
+    "Expand live activities on hover" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng hoạt động trực tiếp khi di chuột"
+          }
+        }
+      }
+    },
+    "Fast" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhanh"
+          }
+        }
+      }
+    },
+    "Feels like %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cảm giác như %@"
+          }
+        }
+      }
+    },
+    "File Tray" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khay tệp"
+          }
+        }
+      }
+    },
+    "File Tray could not be restored: %@ The saved data was not changed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không khôi phục được Khay tệp: %@ Dữ liệu đã lưu không bị thay đổi."
+          }
+        }
+      }
+    },
+    "File Tray needs attention" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khay tệp cần kiểm tra"
+          }
+        }
+      }
+    },
+    "Files" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp"
+          }
+        }
+      }
+    },
+    "Files · %lld" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp · %lld"
+          }
+        }
+      }
+    },
+    "Focus" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tập trung"
+          }
+        }
+      }
+    },
+    "Focus active: %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang Tập trung: %@"
+          }
+        }
+      }
+    },
+    "Focus observation is off." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theo dõi Tập trung đang tắt."
+          }
+        }
+      }
+    },
+    "Focus observation — optional" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theo dõi Tập trung — tuỳ chọn"
+          }
+        }
+      }
+    },
+    "Focus off" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt Tập trung"
+          }
+        }
+      }
+    },
+    "Focus off (local assertion state)." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tập trung tắt (theo trạng thái cục bộ)."
+          }
+        }
+      }
+    },
+    "Focus on" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật Tập trung"
+          }
+        }
+      }
+    },
+    "Focus unavailable: access denied or unsupported local schema. No permission is requested automatically; unknown is not Off." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được Tập trung: bị từ chối truy cập hoặc định dạng cục bộ không được hỗ trợ. Không tự động xin quyền; không rõ không có nghĩa là Tắt."
+          }
+        }
+      }
+    },
+    "Fog" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sương mù"
+          }
+        }
+      }
+    },
+    "For %lld minutes" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong %lld phút"
+          }
+        }
+      }
+    },
+    "For 1 minute" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong 1 phút"
+          }
+        }
+      }
+    },
+    "Freezing Drizzle" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mưa phùn băng giá"
+          }
+        }
+      }
+    },
+    "Freezing Rain" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mưa băng giá"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt chung"
+          }
+        }
+      }
+    },
+    "Glass" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kính mờ"
+          }
+        }
+      }
+    },
+    "Glow" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phát sáng"
+          }
+        }
+      }
+    },
+    "H:%@ L:%@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C:%@ T:%@"
+          }
+        }
+      }
+    },
+    "HUD" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HUD"
+          }
+        }
+      }
+    },
+    "HUD provider is unavailable." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có nguồn HUD."
+          }
+        }
+      }
+    },
+    "HUD stopped after an uncertain device write. Check system controls before retrying." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HUD đã dừng sau một lần ghi thiết bị không chắc chắn. Hãy kiểm tra điều khiển hệ thống trước khi thử lại."
+          }
+        }
+      }
+    },
+    "HUD stopped after tap disable/timeout. System keys restored; enable again to retry." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HUD đã dừng do bộ bắt phím bị tắt hoặc hết thời gian. Phím hệ thống đã được khôi phục; hãy bật lại để thử lại."
+          }
+        }
+      }
+    },
+    "HUD stopped because Accessibility permission is unavailable." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HUD đã dừng vì không có quyền Trợ năng."
+          }
+        }
+      }
+    },
+    "HUD stopped for sleep or session change. Enable again when ready." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HUD đã dừng do máy ngủ hoặc đổi phiên. Hãy bật lại khi sẵn sàng."
+          }
+        }
+      }
+    },
+    "HUD stopped on screen lock. Enable again after unlocking." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HUD đã dừng khi khoá màn hình. Hãy bật lại sau khi mở khoá."
+          }
+        }
+      }
+    },
+    "Haptic feedback" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phản hồi xúc giác"
+          }
+        }
+      }
+    },
+    "Heavy Rain" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mưa to"
+          }
+        }
+      }
+    },
+    "Hide activity" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn hoạt động"
+          }
+        }
+      }
+    },
+    "Hide after pausing for %lld min" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn sau khi tạm dừng %lld phút"
+          }
+        }
+      }
+    },
+    "Hide in full-screen apps" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn khi ứng dụng toàn màn hình"
+          }
+        }
+      }
+    },
+    "High %@, low %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cao nhất %@, thấp nhất %@"
+          }
+        }
+      }
+    },
+    "Hourly chime" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuông báo giờ"
+          }
+        }
+      }
+    },
+    "Instant" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tức thì"
+          }
+        }
+      }
+    },
+    "Join" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tham gia"
+          }
+        }
+      }
+    },
+    "Keep the display on after locking" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ màn hình sáng sau khi khoá"
+          }
+        }
+      }
+    },
+    "Key replacement — optional" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay phím — tuỳ chọn"
+          }
+        }
+      }
+    },
+    "L" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T"
+          }
+        }
+      }
+    },
+    "Lead time: %lld min" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo trước: %lld phút"
+          }
+        }
+      }
+    },
+    "Left" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trái"
+          }
+        }
+      }
+    },
+    "Level animation" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiệu ứng mức"
+          }
+        }
+      }
+    },
+    "Level style" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểu hiển thị mức"
+          }
+        }
+      }
+    },
+    "Live" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang diễn ra"
+          }
+        }
+      }
+    },
+    "Live activities" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoạt động trực tiếp"
+          }
+        }
+      }
+    },
+    "Live activities, alerts and quick tools around the notch, on this Mac only, without an account." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoạt động trực tiếp, thông báo và công cụ nhanh quanh notch, chỉ trên máy Mac này, không cần tài khoản."
+          }
+        }
+      }
+    },
+    "Loading weather…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải thời tiết…"
+          }
+        }
+      }
+    },
+    "Local weather" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời tiết tại chỗ"
+          }
+        }
+      }
+    },
+    "Location access is unavailable. Check Privacy & Security settings." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không truy cập được vị trí. Hãy kiểm tra cài đặt Quyền riêng tư & Bảo mật."
+          }
+        }
+      }
+    },
+    "Location access was not granted. Allow CamNotch in Privacy & Security › Location Services, then try again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa được cấp quyền vị trí. Hãy cho phép CamNotch trong Quyền riêng tư & Bảo mật › Dịch vụ định vị, rồi thử lại."
+          }
+        }
+      }
+    },
+    "Location authorization is unavailable." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xác định được quyền vị trí."
+          }
+        }
+      }
+    },
+    "Location is unavailable. Check location access and try again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lấy được vị trí. Hãy kiểm tra quyền vị trí rồi thử lại."
+          }
+        }
+      }
+    },
+    "Lock Screen" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màn hình khoá"
+          }
+        }
+      }
+    },
+    "Lock and unlock" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khoá và mở khoá"
+          }
+        }
+      }
+    },
+    "Low Power Mode changes" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi Chế độ nguồn điện thấp"
+          }
+        }
+      }
+    },
+    "Low Power Mode off" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tắt Chế độ nguồn điện thấp"
+          }
+        }
+      }
+    },
+    "Low Power Mode on" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã bật Chế độ nguồn điện thấp"
+          }
+        }
+      }
+    },
+    "Low battery" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin yếu"
+          }
+        }
+      }
+    },
+    "Low peripheral battery" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin thiết bị ngoại vi yếu"
+          }
+        }
+      }
+    },
+    "Low-battery notices" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo pin yếu"
+          }
+        }
+      }
+    },
+    "Low-battery warnings and, when on, event-start notices. Event notices never contain titles or calendar names." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cảnh báo pin yếu và, khi bật, thông báo sự kiện bắt đầu. Thông báo sự kiện không bao giờ chứa tiêu đề hay tên lịch."
+          }
+        }
+      }
+    },
+    "Low-battery warnings can also appear as system notifications. Calendar event notices are separate and off until you turn them on." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cảnh báo pin yếu cũng có thể hiện dưới dạng thông báo hệ thống. Thông báo sự kiện lịch là mục riêng và tắt cho tới khi bạn bật."
+          }
+        }
+      }
+    },
+    "Mac and peripheral battery" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin Mac và thiết bị ngoại vi"
+          }
+        }
+      }
+    },
+    "Mac and peripherals" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac và thiết bị ngoại vi"
+          }
+        }
+      }
+    },
+    "Main display" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màn hình chính"
+          }
+        }
+      }
+    },
+    "Media" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang phát"
+          }
+        }
+      }
+    },
+    "Microphone" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro"
+          }
+        }
+      }
+    },
+    "Microphone and camera" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro và camera"
+          }
+        }
+      }
+    },
+    "Microphone and camera in use" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micrô và camera đang được dùng"
+          }
+        }
+      }
+    },
+    "Monitoring is off." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tắt theo dõi."
+          }
+        }
+      }
+    },
+    "Monitoring paired Bluetooth devices. Battery values may be cached or unavailable." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang theo dõi thiết bị Bluetooth đã ghép nối. Mức pin có thể đã cũ hoặc không có."
+          }
+        }
+      }
+    },
+    "Monitoring preference saved. Enable to review Bluetooth access; no permission is requested automatically." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu lựa chọn theo dõi. Hãy bật để xem lại quyền Bluetooth; không tự động xin quyền."
+          }
+        }
+      }
+    },
+    "Mostly Clear" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gần như quang đãng"
+          }
+        }
+      }
+    },
+    "Move %lld items to a folder" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển %lld mục tới một thư mục"
+          }
+        }
+      }
+    },
+    "Move Here" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển tới đây"
+          }
+        }
+      }
+    },
+    "Muted" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tắt tiếng"
+          }
+        }
+      }
+    },
+    "Native HUD interception could not start. System keys remain unchanged." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không khởi động được HUD. Phím hệ thống giữ nguyên."
+          }
+        }
+      }
+    },
+    "Needs Accessibility access. Off at every launch, and stops on lock, sleep or any failure. Shift-Option gives fine steps. A write with an uncertain result is never repeated: replacement stops instead." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần quyền Trợ năng. Tắt mỗi lần khởi động, và dừng khi khoá máy, ngủ hoặc gặp lỗi. Shift-Option cho bước nhỏ. Một lần ghi có kết quả không chắc chắn sẽ không bao giờ được lặp lại: việc thay phím dừng lại."
+          }
+        }
+      }
+    },
+    "Needs attention" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần chú ý"
+          }
+        }
+      }
+    },
+    "Next activity" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoạt động tiếp theo"
+          }
+        }
+      }
+    },
+    "Next event" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện tiếp theo"
+          }
+        }
+      }
+    },
+    "Next track" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bài tiếp theo"
+          }
+        }
+      }
+    },
+    "No account, licence or CamNotch server" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tài khoản, giấy phép hay máy chủ CamNotch"
+          }
+        }
+      }
+    },
+    "No audio capture starts on its own" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tự bắt đầu thu âm thanh"
+          }
+        }
+      }
+    },
+    "No connected devices reported, or Bluetooth is unavailable." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thiết bị đã kết nối, hoặc Bluetooth không khả dụng."
+          }
+        }
+      }
+    },
+    "No upcoming events" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có sự kiện sắp tới"
+          }
+        }
+      }
+    },
+    "Not connected" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa kết nối"
+          }
+        }
+      }
+    },
+    "Not set up" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa thiết lập"
+          }
+        }
+      }
+    },
+    "Notch" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch"
+          }
+        }
+      }
+    },
+    "Nothing playing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có gì đang phát"
+          }
+        }
+      }
+    },
+    "Notice sounds" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âm thanh thông báo"
+          }
+        }
+      }
+    },
+    "Notices" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo hệ thống"
+          }
+        }
+      }
+    },
+    "Now" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bây giờ"
+          }
+        }
+      }
+    },
+    "Now Playing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang phát"
+          }
+        }
+      }
+    },
+    "Now Playing track changes" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi bài đang phát"
+          }
+        }
+      }
+    },
+    "Now Playing unavailable" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được nội dung đang phát"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt"
+          }
+        }
+      }
+    },
+    "Off — system keys unchanged" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt — phím hệ thống giữ nguyên"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật"
+          }
+        }
+      }
+    },
+    "On battery power" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang dùng pin"
+          }
+        }
+      }
+    },
+    "On for this session — disable to return keys to the system" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật trong phiên này — tắt để trả phím lại cho hệ thống"
+          }
+        }
+      }
+    },
+    "On the hour" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đúng giờ"
+          }
+        }
+      }
+    },
+    "Only local file references can be added." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ có thể thêm tham chiếu tới tệp cục bộ."
+          }
+        }
+      }
+    },
+    "Only references are kept. Your originals stay in place." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ lưu tham chiếu. Tệp gốc vẫn ở nguyên chỗ."
+          }
+        }
+      }
+    },
+    "Only the icon beside the camera; the time, count or progress stays on the right." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ hiện icon cạnh camera; thời gian, số lượng hoặc tiến độ vẫn ở bên phải."
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở %@"
+          }
+        }
+      }
+    },
+    "Open Accessibility Settings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở cài đặt Trợ năng"
+          }
+        }
+      }
+    },
+    "Open Calendar" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Lịch"
+          }
+        }
+      }
+    },
+    "Open Calendar Privacy Settings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở cài đặt quyền riêng tư Lịch"
+          }
+        }
+      }
+    },
+    "Open CamNotch at login so the notch is ready after a restart" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở CamNotch khi đăng nhập để notch sẵn sàng sau khi khởi động lại"
+          }
+        }
+      }
+    },
+    "Open Location Settings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở cài đặt Định vị"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt"
+          }
+        }
+      }
+    },
+    "Other notices duration" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian các thông báo khác"
+          }
+        }
+      }
+    },
+    "Output changed during adjustment. Some channels may have changed; check the previous output's balance." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu ra đã đổi trong lúc điều chỉnh. Một số kênh có thể đã thay đổi; hãy kiểm tra cân bằng của đầu ra trước."
+          }
+        }
+      }
+    },
+    "Partly Cloudy" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có mây"
+          }
+        }
+      }
+    },
+    "Paste" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán"
+          }
+        }
+      }
+    },
+    "Pause" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạm dừng"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tạm dừng"
+          }
+        }
+      }
+    },
+    "Peripheral low-battery warnings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cảnh báo pin yếu cho thiết bị ngoại vi"
+          }
+        }
+      }
+    },
+    "Peripheral readings may be cached. Unknown channels never mean 0%. Bluetooth access and device batteries are in Devices." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số đo thiết bị ngoại vi có thể đã cũ. Kênh không rõ không có nghĩa là 0%. Quyền Bluetooth và pin thiết bị nằm ở mục Thiết bị."
+          }
+        }
+      }
+    },
+    "Peripheral threshold: %lld%%" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngưỡng thiết bị ngoại vi: %lld%%"
+          }
+        }
+      }
+    },
+    "Play" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phát"
+          }
+        }
+      }
+    },
+    "Play a sound on lock and unlock" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phát âm thanh khi khoá và mở khoá"
+          }
+        }
+      }
+    },
+    "Play something in any app and it shows here." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phát nội dung trong bất kỳ ứng dụng nào để hiện ở đây."
+          }
+        }
+      }
+    },
+    "Playing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang phát"
+          }
+        }
+      }
+    },
+    "Position" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vị trí"
+          }
+        }
+      }
+    },
+    "Power connected" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã cắm sạc"
+          }
+        }
+      }
+    },
+    "Power connected / battery power" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cắm sạc / dùng pin"
+          }
+        }
+      }
+    },
+    "Presentation" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trình bày"
+          }
+        }
+      }
+    },
+    "Preview for 8 Seconds" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem trước trong 8 giây"
+          }
+        }
+      }
+    },
+    "Previous activity" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoạt động trước"
+          }
+        }
+      }
+    },
+    "Previous track" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bài trước"
+          }
+        }
+      }
+    },
+    "Quit CamNotch" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thoát CamNotch"
+          }
+        }
+      }
+    },
+    "R" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P"
+          }
+        }
+      }
+    },
+    "Rain" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mưa"
+          }
+        }
+      }
+    },
+    "Read Local Focus State" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc trạng thái Tập trung"
+          }
+        }
+      }
+    },
+    "Reads private local Focus assertion/configuration files only after you choose Read. Mode names stay in memory. The schema may change or access may be denied; unsupported data stays Unknown. No log collection, Full Disk Access request or Focus change is performed. Observation is off at launch." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ đọc các tệp trạng thái/cấu hình Tập trung cục bộ sau khi bạn chọn Đọc. Tên chế độ chỉ nằm trong bộ nhớ. Định dạng có thể thay đổi hoặc bị từ chối truy cập; dữ liệu không hỗ trợ sẽ để Không rõ. Không thu thập nhật ký, không xin Toàn quyền truy cập ổ đĩa và không thay đổi Tập trung. Việc theo dõi tắt khi khởi động."
+          }
+        }
+      }
+    },
+    "Reads the system's Now Playing information. No microphone or system-audio capture is started. Format badges appear only when the system reports the format for the current track." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc thông tin Đang phát của hệ thống. Không thu micrô hay âm thanh hệ thống. Nhãn định dạng chỉ hiện khi hệ thống báo định dạng của bài hiện tại."
+          }
+        }
+      }
+    },
+    "Reads the system's Now Playing information. No microphone or system-audio capture is started. Playback controls and seeking appear only when the current player supports them." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc thông tin Đang phát của hệ thống. Không bật micro hay ghi âm thanh hệ thống. Nút điều khiển và tua chỉ hiện khi trình phát hiện tại hỗ trợ."
+          }
+        }
+      }
+    },
+    "Receiving with AirDrop" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang nhận qua AirDrop"
+          }
+        }
+      }
+    },
+    "Recording" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang ghi"
+          }
+        }
+      }
+    },
+    "Redo" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Làm lại"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Làm mới"
+          }
+        }
+      }
+    },
+    "Refresh Media" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Làm mới đa phương tiện"
+          }
+        }
+      }
+    },
+    "Refresh Status" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Làm mới trạng thái"
+          }
+        }
+      }
+    },
+    "Remove Reference" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá tham chiếu"
+          }
+        }
+      }
+    },
+    "Remove reference" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá tham chiếu"
+          }
+        }
+      }
+    },
+    "Replace Volume and Brightness Keys for This Session" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay phím âm lượng và độ sáng trong phiên này"
+          }
+        }
+      }
+    },
+    "Reveal %@ in Finder" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện %@ trong Finder"
+          }
+        }
+      }
+    },
+    "Reveal in Finder" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện trong Finder"
+          }
+        }
+      }
+    },
+    "Right" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phải"
+          }
+        }
+      }
+    },
+    "Saved references" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liên kết đã lưu"
+          }
+        }
+      }
+    },
+    "Saved references could not be read. The original store has been preserved." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được các tham chiếu đã lưu. Dữ liệu gốc được giữ nguyên."
+          }
+        }
+      }
+    },
+    "Screen recording" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi màn hình"
+          }
+        }
+      }
+    },
+    "See-through" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong suốt"
+          }
+        }
+      }
+    },
+    "Select All" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn tất cả"
+          }
+        }
+      }
+    },
+    "Selected calendar events: %lld." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện trong lịch đã chọn: %lld."
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt…"
+          }
+        }
+      }
+    },
+    "Show All Calendars" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tất cả lịch"
+          }
+        }
+      }
+    },
+    "Show audio-output name" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tên đầu ra âm thanh"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện trong Finder"
+          }
+        }
+      }
+    },
+    "Show level percentage" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện phần trăm"
+          }
+        }
+      }
+    },
+    "Show level symbol" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện biểu tượng mức"
+          }
+        }
+      }
+    },
+    "Show two activities at once" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện hai hoạt động cùng lúc"
+          }
+        }
+      }
+    },
+    "Show volume control" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện điều khiển âm lượng"
+          }
+        }
+      }
+    },
+    "Show widgets on the lock screen" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện widget trên màn hình khoá"
+          }
+        }
+      }
+    },
+    "Showers" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mưa rào"
+          }
+        }
+      }
+    },
+    "Showing the last forecast" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang hiện dự báo gần nhất"
+          }
+        }
+      }
+    },
+    "Smooth" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mượt"
+          }
+        }
+      }
+    },
+    "Snow" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuyết"
+          }
+        }
+      }
+    },
+    "Snow Showers" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mưa tuyết"
+          }
+        }
+      }
+    },
+    "Started %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu lúc %@"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trạng thái"
+          }
+        }
+      }
+    },
+    "Stop Focus Observation" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng theo dõi Tập trung"
+          }
+        }
+      }
+    },
+    "Stop Monitoring" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng theo dõi"
+          }
+        }
+      }
+    },
+    "Style" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểu"
+          }
+        }
+      }
+    },
+    "Swipe down on the notch to open it and up to hide it. Swipe sideways to change tracks, or activities while it is open. Every gesture has a click, menu or keyboard alternative. Haptics need a Force Touch trackpad." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuốt xuống trên notch để mở, vuốt lên để ẩn. Vuốt ngang để đổi bài, hoặc đổi hoạt động khi notch đang mở. Mọi cử chỉ đều có cách thay thế bằng cú nhấp, menu hoặc bàn phím. Phản hồi xúc giác cần trackpad Force Touch."
+          }
+        }
+      }
+    },
+    "Swipe gestures" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cử chỉ vuốt"
+          }
+        }
+      }
+    },
+    "Switch activity" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển hoạt động"
+          }
+        }
+      }
+    },
+    "System notifications" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo hệ thống"
+          }
+        }
+      }
+    },
+    "That level cannot preserve the calibrated channel balance. Use the system or device controls." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mức này không giữ được cân bằng kênh đã hiệu chuẩn. Hãy dùng điều khiển của hệ thống hoặc thiết bị."
+          }
+        }
+      }
+    },
+    "The active output changed. Try the control again on the current device." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu ra đang dùng đã thay đổi. Hãy thử lại trên thiết bị hiện tại."
+          }
+        }
+      }
+    },
+    "The audio device rejected the change (%lld)." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị âm thanh từ chối thay đổi (%lld)."
+          }
+        }
+      }
+    },
+    "The most important activity shows in the closed notch; open it to see the others and the weather. An event shows from its lead time (Notices) until it ends. A call is a calling app such as FaceTime or Zoom using the microphone; macOS does not tell apps about incoming calls. Nothing is recorded or sent anywhere." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoạt động quan trọng nhất hiện ở notch đang đóng; mở notch để xem các hoạt động khác và thời tiết. Sự kiện hiện từ thời gian báo trước (mục Thông báo) cho tới khi kết thúc. Cuộc gọi là khi một app gọi như FaceTime hay Zoom dùng micrô; macOS không báo cho app về cuộc gọi đến. Không có gì được ghi lại hay gửi đi."
+          }
+        }
+      }
+    },
+    "The player did not accept this command." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trình phát không nhận lệnh này."
+          }
+        }
+      }
+    },
+    "The saved file tray could not be read. Its data has not been overwritten." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được khay tệp đã lưu. Dữ liệu không bị ghi đè."
+          }
+        }
+      }
+    },
+    "The saved selection could not be read. Events are hidden until you choose how to recover." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được lựa chọn đã lưu. Sự kiện sẽ ẩn cho đến khi bạn chọn cách khôi phục."
+          }
+        }
+      }
+    },
+    "The system output cannot be changed from this app." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đổi đầu ra hệ thống từ ứng dụng này."
+          }
+        }
+      }
+    },
+    "The tray holds up to 128 references. Remove some before adding more." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khay chứa tối đa 128 tham chiếu. Hãy xoá bớt trước khi thêm."
+          }
+        }
+      }
+    },
+    "This display did not provide a supported brightness value. Use the system controls." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màn hình này không cung cấp giá trị độ sáng được hỗ trợ. Hãy dùng điều khiển hệ thống."
+          }
+        }
+      }
+    },
+    "This file reference could not be refreshed. %@ The original file was not changed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không làm mới được tham chiếu tệp này. %@ Tệp gốc không bị thay đổi."
+          }
+        }
+      }
+    },
+    "This output is no longer available. Refresh the device list." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu ra này không còn khả dụng. Hãy làm mới danh sách thiết bị."
+          }
+        }
+      }
+    },
+    "Thunderstorms" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dông"
+          }
+        }
+      }
+    },
+    "Thunderstorms with Hail" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dông kèm mưa đá"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay"
+          }
+        }
+      }
+    },
+    "Tools" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Công cụ"
+          }
+        }
+      }
+    },
+    "Track changes" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi bài"
+          }
+        }
+      }
+    },
+    "Track position" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vị trí bài"
+          }
+        }
+      }
+    },
+    "Trackpad" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        }
+      }
+    },
+    "Transfer" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Truyền tệp"
+          }
+        }
+      }
+    },
+    "Translucent surface" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bề mặt trong mờ"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "Turn Off Key Replacement" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt thay phím"
+          }
+        }
+      }
+    },
+    "Unavailable" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không khả dụng"
+          }
+        }
+      }
+    },
+    "Unavailable on this version of macOS" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dùng được trên phiên bản macOS này"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tác"
+          }
+        }
+      }
+    },
+    "Unknown" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không rõ"
+          }
+        }
+      }
+    },
+    "Unknown output" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu ra không rõ"
+          }
+        }
+      }
+    },
+    "Unmuted" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã bật tiếng"
+          }
+        }
+      }
+    },
+    "Untitled event" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện không tên"
+          }
+        }
+      }
+    },
+    "Up to date" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã cập nhật"
+          }
+        }
+      }
+    },
+    "Upcoming events" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện sắp tới"
+          }
+        }
+      }
+    },
+    "Upcoming events are kept in memory only." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện sắp tới chỉ được giữ trong bộ nhớ."
+          }
+        }
+      }
+    },
+    "Update to %@…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật lên %@…"
+          }
+        }
+      }
+    },
+    "Updated %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật lúc %@"
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật"
+          }
+        }
+      }
+    },
+    "Video call" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gọi video"
+          }
+        }
+      }
+    },
+    "Volume" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âm lượng"
+          }
+        }
+      }
+    },
+    "Volume / brightness duration" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời lượng âm lượng / độ sáng"
+          }
+        }
+      }
+    },
+    "Volume and audio output" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âm lượng và đầu ra âm thanh"
+          }
+        }
+      }
+    },
+    "Volume and output notices" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo âm lượng và đầu ra"
+          }
+        }
+      }
+    },
+    "Waiting" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ"
+          }
+        }
+      }
+    },
+    "Waiting for Bluetooth authorization and power state." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ quyền và trạng thái nguồn Bluetooth."
+          }
+        }
+      }
+    },
+    "Warn below %lld%%" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cảnh báo dưới %lld%%"
+          }
+        }
+      }
+    },
+    "Weather" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời tiết"
+          }
+        }
+      }
+    },
+    "Weather attribution unavailable" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiếu thông tin nguồn thời tiết"
+          }
+        }
+      }
+    },
+    "Weather data by Open-Meteo" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dữ liệu thời tiết: Open-Meteo"
+          }
+        }
+      }
+    },
+    "Weather data by Open-Meteo (CC BY 4.0)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dữ liệu thời tiết: Open-Meteo (CC BY 4.0)"
+          }
+        }
+      }
+    },
+    "Weather data cannot be shown until its required attribution is available." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa thể hiện dữ liệu thời tiết cho đến khi có thông tin nguồn bắt buộc."
+          }
+        }
+      }
+    },
+    "Weather data sources" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nguồn dữ liệu thời tiết"
+          }
+        }
+      }
+    },
+    "Weather is requested only after you connect it in the notch. Your approximate location goes to the weather service and is not saved." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời tiết chỉ được yêu cầu sau khi bạn kết nối trong notch. Vị trí gần đúng của bạn được gửi tới dịch vụ thời tiết và không được lưu."
+          }
+        }
+      }
+    },
+    "Weather is unavailable. Check your network connection, then try again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tải được thời tiết. Hãy kiểm tra kết nối mạng rồi thử lại."
+          }
+        }
+      }
+    },
+    "Weather may be out of date" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời tiết có thể đã cũ"
+          }
+        }
+      }
+    },
+    "Weather needs location access. Try Again, or allow CamNotch in Location Settings." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời tiết cần quyền vị trí. Bấm Thử lại, hoặc cho phép CamNotch trong cài đặt Định vị."
+          }
+        }
+      }
+    },
+    "Weather request timed out. Try again when location and network are available." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yêu cầu thời tiết quá thời gian chờ. Hãy thử lại khi có vị trí và mạng."
+          }
+        }
+      }
+    },
+    "Weather unavailable" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thời tiết"
+          }
+        }
+      }
+    },
+    "Welcome to CamNotch" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chào mừng đến CamNotch"
+          }
+        }
+      }
+    },
+    "White" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trắng"
+          }
+        }
+      }
+    },
+    "Widgets" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget"
+          }
+        }
+      }
+    },
+    "Window" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ"
+          }
+        }
+      }
+    },
+    "You can change these any time in Settings." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có thể đổi những điều này bất cứ lúc nào trong Cài đặt."
+          }
+        }
+      }
+    },
+    "an app" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "một ứng dụng"
+          }
+        }
+      }
+    },
+    "dB" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dB"
+          }
+        }
+      }
+    },
+    "dB —" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dB —"
+          }
+        }
+      }
+    },
+    "in %lld min" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld phút nữa"
+          }
+        }
+      }
+    },
+    "macOS did not answer the Now Playing request. Try again after playing something." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS không phản hồi yêu cầu Đang phát. Hãy thử lại sau khi phát nội dung."
+          }
+        }
+      }
+    },
+    "s" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "giây"
+          }
+        }
+      }
+    },
+    "update %@ available" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "có bản cập nhật %@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

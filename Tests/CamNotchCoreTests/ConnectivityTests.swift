@@ -1,0 +1,112 @@
+import Foundation
+import Testing
+import MediaBridge
+@testable import CamNotchCore
+
+private let start = Date(timeIntervalSince1970: 20_000)
+private let headphones = ConnectedPeripheral(id: "fixture-headphones", name: "Test headphones")
+
+@Test func connectivityBaselineDoesNotAnnounceExistingDevices() {
+    var changes = ConnectivityChanges()
+    let baseline = changes.observe([headphones], at: start)
+    let unchanged = changes.observe([headphones], at: start.addingTimeInterval(2))
+    #expect(baseline.isEmpty)
+    #expect(unchanged.isEmpty)
+}
+
+@Test func connectivityDebouncesReconnectAndCoalescesDuplicates() {
+    var changes = ConnectivityChanges()
+    _ = changes.observe([headphones], at: start)
+    let transient = changes.observe([], at: start.addingTimeInterval(1))
+    let recovered = changes.observe([headphones], at: start.addingTimeInterval(1.5))
+    let candidate = changes.observe([], at: start.addingTimeInterval(2))
+    let disconnected = changes.observe([], at: start.addingTimeInterval(3))
+    #expect(transient.isEmpty && recovered.isEmpty && candidate.isEmpty)
+    #expect(disconnected.count == 1)
+    #expect(disconnected.first?.connected == false)
+    let unchanged = changes.observe([], at: start.addingTimeInterval(4))
+    let duplicateCandidate = changes.observe([headphones, headphones], at: start.addingTimeInterval(5))
+    let connected = changes.observe([headphones], at: start.addingTimeInterval(6))
+    #expect(unchanged.isEmpty && duplicateCandidate.isEmpty)
+    #expect(connected.count == 1)
+    #expect(connected.first?.connected == true)
+}
+
+@Test func connectivityWakeGapAndClockRollbackRebaselineWithoutReplay() {
+    var changes = ConnectivityChanges()
+    _ = changes.observe([headphones], at: start)
+    let wake = changes.observe([], at: start.addingTimeInterval(30))
+    let unchanged = changes.observe([], at: start.addingTimeInterval(31))
+    let rollback = changes.observe([headphones], at: start)
+    changes.reset()
+    let reset = changes.observe([], at: start.addingTimeInterval(1))
+    #expect(wake.isEmpty && unchanged.isEmpty && rollback.isEmpty && reset.isEmpty)
+}
+
+@Test func batteryChangesDoNotBecomeConnectionChanges() {
+    var changes = ConnectivityChanges()
+    _ = changes.observe([headphones], at: start)
+    let updated = ConnectedPeripheral(id: headphones.id, name: "Renamed", battery: PeripheralBattery(values: ["left": 80]))
+    let renamed = changes.observe([updated], at: start.addingTimeInterval(2))
+    let unchanged = changes.observe([updated], at: start.addingTimeInterval(4))
+    #expect(renamed.isEmpty && unchanged.isEmpty)
+}
+
+@Test func peripheralBatteryRejectsAmbiguousAndOutOfRangeValues() {
+    let battery = PeripheralBattery(values: ["single": 0, "left": 255, "right": 100, "case": -1])
+    #expect(battery.single == nil)
+    #expect(battery.left == nil)
+    #expect(battery.right == 100)
+    #expect(battery.caseLevel == nil)
+    #expect(ConnectedPeripheral(id: "fixture", name: "  ").name == "Bluetooth device")
+}
+
+@Test func peripheralAppearanceUsesDeviceClassNotName() {
+    #expect(PeripheralAppearance(majorClass: 4, minorClass: 1) == .headphones)
+    #expect(PeripheralAppearance(majorClass: 4, minorClass: 2) == .headphones)
+    #expect(PeripheralAppearance(majorClass: 4, minorClass: 6) == .headphones)
+    #expect(PeripheralAppearance(majorClass: 4, minorClass: 5) == .generic)
+    #expect(PeripheralAppearance(majorClass: 5, minorClass: 6) == .generic)
+    #expect(ConnectedPeripheral(id: "fixture", name: "AirPods").appearance == .generic)
+}
+
+@Test func connectionNoticePayloadKeepsPriorityAndRejectsConflictingLevel() throws {
+    let device = ConnectedPeripheral(id: "fixture", name: "Headphones", battery: PeripheralBattery(values: ["left": 70]),
+                                     appearance: .headphones)
+    let change = ConnectivityChange(device: device, connected: true)
+    var state = NoticeState()
+    let connectionID = state.show(title: "Connected", message: "", now: start, duration: 5, connection: change)
+    #expect(state.current?.kind == .connectivity)
+    #expect(state.current?.connection == change)
+    let timerID = state.show(title: "Low battery", message: "", now: start, duration: 1, kind: .battery)
+    #expect(state.current?.id == timerID)
+    state.expire(at: start.addingTimeInterval(1))
+    #expect(state.current?.id == connectionID)
+    #expect(state.current?.connection?.device.battery.left == 70)
+    let invalid = state.show(title: "Conflicting", message: "", now: start, duration: 5,
+                             level: NoticeLevel(kind: .volume, value: 0.5), connection: change)
+    #expect(invalid == nil)
+    #expect(state.current?.id == connectionID)
+}
+
+private final class BatteryFixture: NSObject {
+    @objc func batteryPercentSingle() -> UInt8 { 0 }
+    @objc func batteryPercentLeft() -> UInt8 { 85 }
+    @objc func batteryPercentRight() -> UInt8 { 255 }
+    @objc func batteryPercentCase() -> UInt8 { 50 }
+}
+
+private final class WrongBatterySignature: NSObject {
+    @objc func batteryPercentLeft() -> String { "85" }
+    @objc func batteryPercentCase() -> Int { 50 }
+}
+
+@Test func bluetoothBatteryBridgeRequiresExactGetterABI() {
+    let battery = CNReadBluetoothBattery(BatteryFixture())
+    #expect(battery["left"]?.intValue == 85)
+    #expect(battery["case"]?.intValue == 50)
+    #expect(battery["single"] == nil)
+    #expect(battery["right"] == nil)
+    #expect(CNReadBluetoothBattery(NSObject()).isEmpty)
+    #expect(CNReadBluetoothBattery(WrongBatterySignature()).isEmpty)
+}
