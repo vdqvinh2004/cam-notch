@@ -565,7 +565,8 @@ final class NotchPanelController {
         case (.right, true): presentation.cycle(-1, in: model)
         case (.left, false), (.right, false):
             guard case .media = presentation.live(in: model) else { return }
-            let command: MediaCommand = direction == .left ? .nextTrack : .previousTrack
+            // As the owner asked: a swipe to the right plays the next track, to the left the previous one.
+            let command: MediaCommand = direction == .right ? .nextTrack : .previousTrack
             guard model.media.snapshot.supports(command) else { return }
             model.media.send(command)
         case (.down, true): return
