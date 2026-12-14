@@ -115,7 +115,7 @@ private final class WrongBatterySignature: NSObject {
     #expect(PeripheralBattery(values: ["left": 80, "right": 40, "case": 10]).lowest == 40)
     #expect(PeripheralBattery(values: ["single": 70, "case": 10]).lowest == 70)
     #expect(PeripheralBattery(values: ["case": 0]).lowest == nil)
-    #expect(ConnectedPeripheral(id: "a", name: "Vinh’s AirPods Pro").symbol == "airpodspro")
+    #expect(ConnectedPeripheral(id: "a", name: "Test’s AirPods Pro").symbol == "airpodspro")
     #expect(ConnectedPeripheral(id: "b", name: "AirPods Max").symbol == "airpodsmax")
     #expect(ConnectedPeripheral(id: "c", name: "Speaker", appearance: .headphones).symbol == "headphones")
 }
