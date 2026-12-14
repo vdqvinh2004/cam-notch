@@ -5,7 +5,7 @@ struct ConnectivitySettingsControls: View {
     @Bindable var provider: ConnectivityProvider
 
     var body: some View {
-        Section(tr("Bluetooth connectivity")) {
+        Section {
             Text(provider.status)
             if provider.requested {
                 Button(tr("Stop Monitoring")) { provider.disable() }
@@ -13,35 +13,55 @@ struct ConnectivitySettingsControls: View {
             } else {
                 Button(tr("Enable Monitoring")) { provider.start() }
             }
-            Text(tr("Enable may request Bluetooth access. Reads paired devices known to macOS without scanning, pairing, playback or audio-route changes. Device names and identifiers stay in memory. Your choice is saved; monitoring resumes at launch only when Bluetooth access is already granted."))
-                .font(.caption).foregroundStyle(.secondary)
+        } header: {
+            Text(tr("Bluetooth connectivity"))
+        } footer: {
+            Text(tr("Enabling may ask for Bluetooth access. Only devices already paired with this Mac are read: nothing is scanned, paired or rerouted, and names stay in memory. Monitoring resumes at launch once access is granted."))
         }
         if provider.requested {
-            Section(tr("Connected devices")) {
+            Section {
                 if provider.devices.isEmpty {
                     Text(tr("No connected devices reported, or Bluetooth is unavailable."))
                         .foregroundStyle(.secondary)
                 }
                 ForEach(provider.devices) { device in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(device.name, systemImage: "antenna.radiowaves.left.and.right").lineLimit(2)
-                        if let value = device.battery.single { battery(tr("Device"), value: value) }
-                        if let value = device.battery.left { battery(tr("Left"), value: value) }
-                        if let value = device.battery.right { battery(tr("Right"), value: value) }
-                        if let value = device.battery.caseLevel { battery(tr("Case"), value: value) }
-                        if device.battery == PeripheralBattery() {
-                            Text(tr("Battery unavailable")).font(.caption).foregroundStyle(.secondary)
+                    // One row: the device, then its levels (L 40%  R 26%  Case 80%).
+                    LabeledContent {
+                        let battery = device.battery
+                        if battery == PeripheralBattery() {
+                            Text(tr("Battery unavailable"))
+                        } else {
+                            HStack(spacing: 10) {
+                                if let value = battery.single { level(nil, spoken: tr("Device"), value: value) }
+                                if let value = battery.left { level(tr("L"), spoken: tr("Left"), value: value) }
+                                if let value = battery.right { level(tr("R"), spoken: tr("Right"), value: value) }
+                                if let value = battery.caseLevel { level(tr("Case"), spoken: tr("Case"), value: value) }
+                            }
+                        }
+                    } label: {
+                        // A fixed icon column, so names line up whatever the symbol's width.
+                        Label { Text(device.name).lineLimit(1).truncationMode(.middle) } icon: {
+                            Image(systemName: device.symbol).frame(width: 22)
                         }
                     }
                 }
-                Text(tr("Battery values are system-reported and may be cached; freshness cannot be verified. Missing or ambiguous values remain unavailable. No AirPods model is inferred from a device name."))
-                    .font(.caption).foregroundStyle(.secondary)
+            } header: {
+                Text(tr("Connected devices"))
+            } footer: {
+                Text(tr("Levels come from macOS and may be out of date; an unknown level shows as unavailable."))
             }
         }
     }
 
-    private func battery(_ title: String, value: Int) -> some View {
-        LabeledContent(title) { Text(Double(value) / 100, format: .percent.precision(.fractionLength(0))).monospacedDigit() }
-            .font(.caption)
+    /// A short tag and the level; VoiceOver reads the whole word ("Left, 40%").
+    private func level(_ tag: String?, spoken: String, value: Int) -> some View {
+        let percent = Text(Double(value) / 100, format: .percent.precision(.fractionLength(0)))
+        return HStack(spacing: 3) {
+            if let tag { Text(tag).foregroundStyle(.secondary) }
+            percent.monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+        .accessibilityValue(percent)
     }
 }

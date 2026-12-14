@@ -4,7 +4,7 @@ import CamNotchCore
 
 /// QA builds only (`CAMNOTCH_SWIFT_FLAGS=-DCAMNOTCH_QA scripts/build-app.sh`): stages the activities named in CAMNOTCH_QA,
 /// comma-separated, for screenshots of states that cannot be produced on demand: call, mic, camera, recording, paused,
-/// no-media, event-now, files=N, compact, settings, expand=<tab>, settings=<pane>, lock-off, notice=airpods|airpods-off|power|focus|output|mute|accessory|hourly|download, transfer=<0–100>. Capture times start 104 s back so timers show minutes.
+/// no-media, event-now, files=N, compact, settings, expand=<tab>, settings=<pane>, devices, lock-off, notice=airpods|airpods-off|power|focus|output|mute|accessory|hourly|download, transfer=<0–100>. Capture times start 104 s back so timers show minutes.
 extension AppModel {
     func stageQAScene() {
         guard let scene = ProcessInfo.processInfo.environment["CAMNOTCH_QA"] else { return }
@@ -32,6 +32,13 @@ extension AppModel {
             if items.contains("compact") { preferences.compactIsland = true } // saved: back up the defaults domain first
             if items.contains("settings") { showSettings?(.general) }
             for item in items where item.hasPrefix("settings=") { showSettings?(SettingsPane(rawValue: String(item.dropFirst(9)))) }
+            if items.contains("devices") {
+                connectivity.qaShow([
+                    ConnectedPeripheral(id: "qa1", name: "AirPods Pro", battery: PeripheralBattery(values: ["left": 82, "right": 76, "case": 40]), appearance: .headphones),
+                    ConnectedPeripheral(id: "qa2", name: "Magic Keyboard with Touch ID and Numeric Keypad", battery: PeripheralBattery(values: ["single": 64]), appearance: .keyboard),
+                    ConnectedPeripheral(id: "qa3", name: "MX Master 3S", appearance: .pointer),
+                ])
+            }
             if items.contains("lock-off") { lockScreen.widgets = false } // saved: back up the defaults domain first
             for item in items where item.hasPrefix("expand=") { presentActivity?(ActivityTab(rawValue: String(item.dropFirst(7)))) }
         }

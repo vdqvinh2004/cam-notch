@@ -25,11 +25,17 @@ public struct PeripheralBattery: Equatable, Sendable {
 }
 
 public enum PeripheralAppearance: Sendable {
-    case generic, headphones
+    case generic, headphones, keyboard, pointer
 
     public init(majorClass: UInt32, minorClass: UInt32) {
-        // Bluetooth Assigned Numbers: audio major; headset, hands-free or headphones minor.
-        self = majorClass == 4 && [1, 2, 6].contains(minorClass) ? .headphones : .generic
+        // Bluetooth Assigned Numbers: audio major (4) with a headset, hands-free or headphones minor; peripheral major (5)
+        // whose minor's top bits say keyboard (0x10), pointing device (0x20) or both (0x30, drawn as a keyboard).
+        switch majorClass {
+        case 4 where [1, 2, 6].contains(minorClass): self = .headphones
+        case 5 where minorClass & 0x30 == 0x20: self = .pointer
+        case 5 where minorClass & 0x10 != 0: self = .keyboard
+        default: self = .generic
+        }
     }
 }
 
@@ -54,7 +60,12 @@ public struct ConnectedPeripheral: Equatable, Identifiable, Sendable {
         if name.contains("airpods max") { return "airpodsmax" }
         if name.contains("airpods pro") { return "airpodspro" }
         if name.contains("airpods") { return "airpods" }
-        return appearance == .headphones ? "headphones" : "antenna.radiowaves.left.and.right"
+        switch appearance {
+        case .headphones: return "headphones"
+        case .keyboard: return "keyboard"
+        case .pointer: return name.contains("trackpad") ? "rectangle.and.hand.point.up.left" : "computermouse"
+        case .generic: return "antenna.radiowaves.left.and.right"
+        }
     }
 }
 

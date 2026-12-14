@@ -229,7 +229,7 @@ struct LockScreenWidgets: View {
             for device in model.connectivity.devices.prefix(2) {
                 let levels = [device.battery.single, device.battery.left, device.battery.right].compactMap { $0 }
                 guard let level = levels.min() else { continue }
-                items.append(Item(id: "device-\(device.id)", symbol: device.appearance == .headphones ? "headphones" : "dot.radiowaves.left.and.right",
+                items.append(Item(id: "device-\(device.id)", symbol: device.symbol,
                                   text: "\(level)%", spoken: trf("%@ battery %lld%%", device.name, level)))
             }
         }

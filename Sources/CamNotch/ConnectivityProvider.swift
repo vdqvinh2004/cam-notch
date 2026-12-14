@@ -158,4 +158,13 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
         status = tr("Monitoring is off.")
         sampled?([])
     }
+
+#if CAMNOTCH_QA
+    /// QA builds only: shows these devices as if monitoring reported them, without Bluetooth access.
+    func qaShow(_ devices: [ConnectedPeripheral]) {
+        requested = true
+        self.devices = devices
+        status = tr("Monitoring paired Bluetooth devices. Battery values may be cached or unavailable.")
+    }
+#endif
 }

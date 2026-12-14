@@ -36,10 +36,12 @@ enum SettingsPane: String, CaseIterable {
 }
 
 extension View {
-    /// A setting that applies only while another is on: disabled, and drawn so. In a grouped Form a disabled switch,
-    /// stepper or labelled row keeps a full-strength label (seen on macOS 27), so it still looks usable.
+    /// A setting that applies only while another is on: disabled, and drawn so, label and control alike. In a grouped
+    /// Form a disabled switch keeps its full colour (blue when on) and its label full strength (seen on macOS 27), so the
+    /// row still looks usable; the whole row is faded instead, as System Settings draws one. Half strength: at 0.4 an
+    /// off switch all but vanished on the light grouped background.
     func enabled(_ on: Bool) -> some View {
-        disabled(!on).foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
+        disabled(!on).opacity(on ? 1 : 0.5)
     }
 }
 
@@ -117,7 +119,7 @@ struct GeneralSettings: View {
             } header: {
                 Text(tr("Live activities"))
             } footer: {
-                Text(tr("The most important activity shows in the closed notch; open it to see the others and the weather. An event shows from its lead time (Notices) until it ends. A call is a calling app such as FaceTime or Zoom using the microphone; macOS does not tell apps about incoming calls. Nothing is recorded or sent anywhere."))
+                Text(tr("The closed notch shows the most important activity; open it for the others and the weather. Events appear from their lead time, set in Notices. A call is an app such as FaceTime or Zoom using the microphone; nothing is recorded or sent."))
             }
             Section {
                 Toggle(tr("Swipe gestures"), isOn: $model.preferences.swipeGestures)
@@ -125,7 +127,7 @@ struct GeneralSettings: View {
             } header: {
                 Text(tr("Trackpad"))
             } footer: {
-                Text(tr("Swipe down on the notch to open it and up to hide it. Swipe sideways to change tracks, or activities while it is open. Every gesture has a click, menu or keyboard alternative. Haptics need a Force Touch trackpad."))
+                Text(tr("Swipe down on the notch to open it, up to hide it, sideways to change tracks or activities. Haptics need a Force Touch trackpad."))
             }
             CamAppSection(language: $shell.language,
                           launchAtLogin: Binding(get: { loginStatus == .enabled }, set: setLogin),
@@ -215,7 +217,7 @@ struct HUDSettings: View {
             } header: {
                 Text(tr("Key replacement — optional"))
             } footer: {
-                Text(tr("Needs Accessibility access. Off at every launch, and stops on lock, sleep or any failure. Shift-Option gives fine steps. A write with an uncertain result is never repeated: replacement stops instead."))
+                Text(tr("Needs Accessibility access. Turns off at every launch and on lock, sleep or any error. Hold Shift-Option for finer steps."))
             }
         }
     }
@@ -251,7 +253,7 @@ struct CalendarSettings: View {
                 Text(tr("Weather"))
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(tr("Each refresh, about every 30 minutes while on, sends your location rounded to about 1 km to Open-Meteo. Neither the location nor the forecast is saved. Temperatures follow the unit in Language & Region settings."))
+                    Text(tr("While on, your location, rounded to about 1 km, goes to Open-Meteo about every 30 minutes. Nothing is saved. Units follow Language & Region."))
                     Link(tr("Weather data by Open-Meteo (CC BY 4.0)"), destination: WeatherProvider.attributionURL)
                 }
             }
@@ -264,7 +266,7 @@ struct LockScreenSettings: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        let widgets = model.lockScreen.widgets
+        let widgets = model.lockScreen.widgets && LockScreenController.available
         CamSettingsPane {
             AttentionSection(model: model)
             Section {
@@ -284,7 +286,7 @@ struct LockScreenSettings: View {
             } header: {
                 Text(tr("Widgets"))
             } footer: {
-                Text(tr("Anyone at your Mac can read the lock screen: turn on only what you are happy to show. Each widget appears only when its source is on in Settings. Widgets sit below the clock, never over the login controls."))
+                Text(tr("Anyone at your Mac can see the lock screen, so turn on only what you are happy to show. A widget appears only while its source is on."))
             }
             Section(tr("Now Playing")) {
                 Picker(tr("Style"), selection: $model.lockScreen.mediaStyle) {

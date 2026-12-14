@@ -282,12 +282,12 @@
         }
       }
     },
-    "Anyone at your Mac can read the lock screen: turn on only what you are happy to show. Each widget appears only when its source is on in Settings. Widgets sit below the clock, never over the login controls." : {
+    "Anyone at your Mac can see the lock screen, so turn on only what you are happy to show. A widget appears only while its source is on." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ai đứng trước máy Mac cũng đọc được màn hình khoá: chỉ bật những gì bạn sẵn lòng hiển thị. Mỗi widget chỉ xuất hiện khi nguồn dữ liệu của nó đang bật trong Cài đặt. Widget nằm dưới đồng hồ, không bao giờ che phần đăng nhập."
+            "value" : "Ai ở trước máy Mac cũng thấy được màn hình khoá, nên chỉ bật những gì bạn sẵn lòng hiển thị. Widget chỉ hiện khi nguồn của nó đang bật."
           }
         }
       }
@@ -302,12 +302,12 @@
         }
       }
     },
-    "Applied only while Focus observation is explicitly enabled. Unknown is handled conservatively, not as Focus off. System notifications separately follow macOS Focus rules." : {
+    "Applies only while Focus observation is on. An unknown Focus state counts as on." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chỉ áp dụng khi bạn đã bật theo dõi Tập trung. Trạng thái không rõ được xử lý thận trọng, không coi là Tập trung tắt. Thông báo hệ thống tuân theo quy tắc Tập trung của macOS."
+            "value" : "Chỉ áp dụng khi đang theo dõi Tập trung. Khi không rõ trạng thái, Tập trung được coi là đang bật."
           }
         }
       }
@@ -388,16 +388,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không có thông tin pin"
-          }
-        }
-      }
-    },
-    "Battery values are system-reported and may be cached; freshness cannot be verified. Missing or ambiguous values remain unavailable. No AirPods model is inferred from a device name." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mức pin do hệ thống báo cáo và có thể đã cũ; không thể xác minh độ mới. Giá trị thiếu hoặc không rõ ràng sẽ được để trống. Không suy đoán mẫu AirPods từ tên thiết bị."
           }
         }
       }
@@ -662,12 +652,12 @@
         }
       }
     },
-    "Calendar notices contain counts, not event names. Calendar access and a supported media source are required. Hourly chime is audible when enabled; missed hours are not replayed after wake." : {
+    "Calendar notices show counts, never event names. Chimes missed during sleep are not played later." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thông báo lịch chỉ hiện số lượng, không hiện tên sự kiện. Cần quyền Lịch và nguồn phát được hỗ trợ. Chuông báo giờ sẽ phát tiếng khi bật; các giờ bị lỡ không phát lại sau khi máy thức."
+            "value" : "Thông báo lịch chỉ hiện số lượng, không bao giờ hiện tên sự kiện. Chuông báo giờ bị lỡ khi máy ngủ sẽ không phát lại."
           }
         }
       }
@@ -1182,16 +1172,6 @@
         }
       }
     },
-    "Each refresh, about every 30 minutes while on, sends your location rounded to about 1 km to Open-Meteo. Neither the location nor the forecast is saved. Temperatures follow the unit in Language & Region settings." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mỗi lần làm mới (khoảng 30 phút một lần khi bật) sẽ gửi vị trí của bạn, đã làm tròn tới khoảng 1 km, tới Open-Meteo. Vị trí và dự báo không được lưu lại. Đơn vị nhiệt độ theo cài đặt Ngôn ngữ & Vùng."
-          }
-        }
-      }
-    },
     "Edit" : {
       "localizations" : {
         "vi" : {
@@ -1222,12 +1202,12 @@
         }
       }
     },
-    "Enable may request Bluetooth access. Reads paired devices known to macOS without scanning, pairing, playback or audio-route changes. Device names and identifiers stay in memory. Your choice is saved; monitoring resumes at launch only when Bluetooth access is already granted." : {
+    "Enabling may ask for Bluetooth access. Only devices already paired with this Mac are read: nothing is scanned, paired or rerouted, and names stay in memory. Monitoring resumes at launch once access is granted." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khi bật, ứng dụng có thể xin quyền Bluetooth. Chỉ đọc các thiết bị đã ghép nối mà macOS biết, không quét, ghép nối, phát nhạc hay đổi đường âm thanh. Tên và mã thiết bị chỉ nằm trong bộ nhớ. Lựa chọn của bạn được lưu; việc theo dõi chỉ tiếp tục khi khởi động nếu quyền Bluetooth đã được cấp."
+            "value" : "Khi bật, ứng dụng có thể xin quyền Bluetooth. Chỉ đọc các thiết bị đã ghép nối với máy Mac này: không quét, không ghép nối, không đổi đường âm thanh, và tên thiết bị chỉ nằm trong bộ nhớ. Việc theo dõi tự tiếp tục khi khởi động nếu đã có quyền."
           }
         }
       }
@@ -1712,6 +1692,16 @@
         }
       }
     },
+    "Levels come from macOS and may be out of date; an unknown level shows as unavailable." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mức pin do macOS cung cấp và có thể đã cũ; mức không xác định sẽ hiện là không có thông tin."
+          }
+        }
+      }
+    },
     "Live" : {
       "localizations" : {
         "vi" : {
@@ -2042,12 +2032,12 @@
         }
       }
     },
-    "Needs Accessibility access. Off at every launch, and stops on lock, sleep or any failure. Shift-Option gives fine steps. A write with an uncertain result is never repeated: replacement stops instead." : {
+    "Needs Accessibility access. Turns off at every launch and on lock, sleep or any error. Hold Shift-Option for finer steps." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cần quyền Trợ năng. Tắt mỗi lần khởi động, và dừng khi khoá máy, ngủ hoặc gặp lỗi. Shift-Option cho bước nhỏ. Một lần ghi có kết quả không chắc chắn sẽ không bao giờ được lặp lại: việc thay phím dừng lại."
+            "value" : "Cần quyền Trợ năng. Tự tắt mỗi lần khởi động và khi khoá máy, ngủ hoặc gặp lỗi. Giữ Shift-Option để chỉnh từng bước nhỏ."
           }
         }
       }
@@ -2642,12 +2632,12 @@
         }
       }
     },
-    "Reads private local Focus assertion/configuration files only after you choose Read. Mode names stay in memory. The schema may change or access may be denied; unsupported data stays Unknown. No log collection, Full Disk Access request or Focus change is performed. Observation is off at launch." : {
+    "Reads the Mac's local Focus files only when you ask, and keeps mode names in memory. Changes nothing and asks for no extra access. Off at every launch." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chỉ đọc các tệp trạng thái/cấu hình Tập trung cục bộ sau khi bạn chọn Đọc. Tên chế độ chỉ nằm trong bộ nhớ. Định dạng có thể thay đổi hoặc bị từ chối truy cập; dữ liệu không hỗ trợ sẽ để Không rõ. Không thu thập nhật ký, không xin Toàn quyền truy cập ổ đĩa và không thay đổi Tập trung. Việc theo dõi tắt khi khởi động."
+            "value" : "Chỉ đọc các tệp Tập trung trên máy khi bạn yêu cầu, tên chế độ chỉ nằm trong bộ nhớ. Không thay đổi gì và không xin thêm quyền. Tắt mỗi lần khởi động."
           }
         }
       }
@@ -3012,12 +3002,12 @@
         }
       }
     },
-    "Swipe down on the notch to open it and up to hide it. Swipe sideways to change tracks, or activities while it is open. Every gesture has a click, menu or keyboard alternative. Haptics need a Force Touch trackpad." : {
+    "Swipe down on the notch to open it, up to hide it, sideways to change tracks or activities. Haptics need a Force Touch trackpad." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuốt xuống trên notch để mở, vuốt lên để ẩn. Vuốt ngang để đổi bài, hoặc đổi hoạt động khi notch đang mở. Mọi cử chỉ đều có cách thay thế bằng cú nhấp, menu hoặc bàn phím. Phản hồi xúc giác cần trackpad Force Touch."
+            "value" : "Vuốt xuống trên notch để mở, vuốt lên để ẩn, vuốt ngang để đổi bài hoặc đổi hoạt động. Phản hồi xúc giác cần trackpad Force Touch."
           }
         }
       }
@@ -3082,12 +3072,12 @@
         }
       }
     },
-    "The most important activity shows in the closed notch; open it to see the others and the weather. An event shows from its lead time (Notices) until it ends. A call is a calling app such as FaceTime or Zoom using the microphone; macOS does not tell apps about incoming calls. Nothing is recorded or sent anywhere." : {
+    "The closed notch shows the most important activity; open it for the others and the weather. Events appear from their lead time, set in Notices. A call is an app such as FaceTime or Zoom using the microphone; nothing is recorded or sent." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoạt động quan trọng nhất hiện ở notch đang đóng; mở notch để xem các hoạt động khác và thời tiết. Sự kiện hiện từ thời gian báo trước (mục Thông báo) cho tới khi kết thúc. Cuộc gọi là khi một app gọi như FaceTime hay Zoom dùng micrô; macOS không báo cho app về cuộc gọi đến. Không có gì được ghi lại hay gửi đi."
+            "value" : "Notch khi đóng hiện hoạt động quan trọng nhất; mở ra để xem các hoạt động khác và thời tiết. Sự kiện hiện từ thời gian báo trước, đặt trong mục Thông báo. Cuộc gọi là khi app như FaceTime hay Zoom dùng micrô; không có gì được ghi lại hay gửi đi."
           }
         }
       }
@@ -3612,6 +3602,16 @@
         }
       }
     },
+    "While on, your location, rounded to about 1 km, goes to Open-Meteo about every 30 minutes. Nothing is saved. Units follow Language & Region." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bật, vị trí của bạn (làm tròn khoảng 1 km) được gửi tới Open-Meteo khoảng 30 phút một lần. Không lưu gì cả. Đơn vị theo cài đặt Ngôn ngữ & Vùng."
+          }
+        }
+      }
+    },
     "White" : {
       "localizations" : {
         "vi" : {
@@ -3698,16 +3698,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS không phản hồi yêu cầu Đang phát. Hãy thử lại sau khi phát nội dung."
-          }
-        }
-      }
-    },
-    "s" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "giây"
           }
         }
       }

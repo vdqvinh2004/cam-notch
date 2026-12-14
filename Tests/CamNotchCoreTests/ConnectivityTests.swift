@@ -67,6 +67,12 @@ private let headphones = ConnectedPeripheral(id: "fixture-headphones", name: "Te
     #expect(PeripheralAppearance(majorClass: 4, minorClass: 6) == .headphones)
     #expect(PeripheralAppearance(majorClass: 4, minorClass: 5) == .generic)
     #expect(PeripheralAppearance(majorClass: 5, minorClass: 6) == .generic)
+    #expect(PeripheralAppearance(majorClass: 5, minorClass: 0x10) == .keyboard)
+    #expect(PeripheralAppearance(majorClass: 5, minorClass: 0x20) == .pointer)
+    #expect(PeripheralAppearance(majorClass: 5, minorClass: 0x30) == .keyboard)
+    #expect(ConnectedPeripheral(id: "k", name: "Magic Keyboard", appearance: .keyboard).symbol == "keyboard")
+    #expect(ConnectedPeripheral(id: "t", name: "Magic Trackpad", appearance: .pointer).symbol == "rectangle.and.hand.point.up.left")
+    #expect(ConnectedPeripheral(id: "m", name: "MX Master 3S", appearance: .pointer).symbol == "computermouse")
     #expect(ConnectedPeripheral(id: "fixture", name: "AirPods").appearance == .generic)
 }
 
