@@ -12,7 +12,7 @@
 - First sample is a baseline: existing connections do not become new-connect notices.
 - An identity-set change must remain present across samples for at least one second before announcement. Transient disconnect/reconnect cycles are suppressed; a stable cycle can produce one disconnect and one connect.
 - A gap over 10 seconds or clock rollback rebaselines without replay. Power/authorization transitions reset history.
-- Battery or name changes alone never produce connect notices. Multiple changes in one sample become an aggregate notice. Notice kind `connectivity` has priority below timer/battery/calendar but above routine HUD. Audio-output notices wait behind the connection presentation and receive their own visible interval, with latest-output coalescing and a bounded queue lifetime.
+- Battery or name changes alone never produce connect notices. Multiple changes in one sample become an aggregate notice. Notice kind `connectivity` has priority below battery/calendar but above routine HUD. Audio-output notices wait behind the connection presentation and receive their own visible interval, with latest-output coalescing and a bounded queue lifetime.
 - Connection state is independent of current audio route. Existing CoreAudio output notices remain separate; this provider never claims a connected device is the active output.
 
 ## Connection presentation
@@ -46,7 +46,7 @@ The installed runtime class metadata exposes `batteryPercentSingle`, `batteryPer
 
 Strict verification now passes 80 core + 12 app tests. Production-view synthetic animation samples differ at 3887 then 3804 illustration pixels, with Reduce Motion off on the host; this demonstrates component animation, not physical-key/full-panel or Reduce Motion comparison acceptance. Native default-off Connectivity Settings fits 740×610 in binary `47a77e55…`; Enable was not clicked. Owner checklist: [attended check](connectivity-attended-check.md).
 
-Pure transition tests and synthetic Objective-C getter fixtures are not AirPods/hardware acceptance. Real AirPods single/left/right/case mapping, freshness, disconnect/reconnect, authorization denial/revocation and Bluetooth off/on remain to be attended-tested. No such hardware actions are authorized by a build or fixture PASS. Low-peripheral-battery notices, custom/3D assets and comprehensive route coverage remain in B02 scope, not implemented here.
+Pure transition tests and synthetic Objective-C getter fixtures are not AirPods/hardware acceptance. Real AirPods single/left/right/case mapping, freshness, disconnect/reconnect, authorization denial/revocation and Bluetooth off/on remain to be attended-tested. No such hardware actions are authorized by a build or fixture PASS. Low-peripheral-battery notices are now implemented (see [connection-flow regressions](connection-flow-regressions.md)); custom/3D assets and comprehensive route coverage remain in B02 scope, not implemented here.
 
 Persisted opt-in and nil-route-gap revision: binary `40c40063…`, 84 core + 14 app tests pass; Connectivity Settings checked at 740×610 with monitoring off and saved-choice copy visible. Enable was not clicked. Authorized auto-resume and actual AirPods return-to-speakers remain native acceptance tasks.
 
