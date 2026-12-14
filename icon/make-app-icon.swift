@@ -1,6 +1,7 @@
-// Draws the CamNotch app icon: a whole orange (cam) with a display and its notch on the peel. It shares the Cam Group
-// look with CamLid and cam-face: the same peel, leaf, cream tile in Light and night tile with stars in Dark (copied from
-// cam-face's icon/make-app-icon.swift). Writes AppIcon.icon, an Icon Composer icon; scripts/build-app.sh compiles it.
+// Draws the CamNotch app icon: the island as half an orange (cam) slice, hanging flat side up from the screen's dark top
+// edge with the camera in its centre, and one drop of juice falling. It shares the Cam Group look with CamLid and
+// cam-face: the same peel, leaf, cream tile in Light and night tile with stars in Dark (copied from cam-face's
+// icon/make-app-icon.swift). Writes AppIcon.icon, an Icon Composer icon; scripts/build-app.sh compiles it.
 // Usage: swift icon/make-app-icon.swift icon
 import AppKit
 
@@ -17,8 +18,9 @@ let nightColors: [UInt32] = [0x2D3D80, 0x0B1029]   // Icon Composer gradients ta
 let creamColors: [UInt32] = [0xFFF8EC, 0xFDE9CC]
 
 func stars(scale: CGFloat = 1) {
-    for (x, y, r, a) in [(220.0, 820.0, 5.0, 0.55), (330, 870, 3.5, 0.4), (760, 860, 4.5, 0.5), (850, 760, 3, 0.35),
-                         (600, 890, 3, 0.3), (170, 700, 3, 0.3), (880, 880, 3.5, 0.4)] {
+    // Below the bezel: the top of this tile is the screen's edge.
+    for (x, y, r, a) in [(200.0, 420.0, 5.0, 0.55), (300, 250, 3.5, 0.4), (760, 380, 4.5, 0.5), (840, 520, 3, 0.35),
+                         (680, 200, 3, 0.3), (160, 580, 3, 0.3), (860, 240, 3.5, 0.4)] {
         color(0xFFFFFF, CGFloat(a)).setFill()
         let r = r * scale
         NSBezierPath(ovalIn: NSRect(x: x - r, y: y - r, width: r * 2, height: r * 2)).fill()
@@ -72,52 +74,104 @@ func leaf(_ ctx: CGContext, at p: CGPoint, length: CGFloat, angle: CGFloat) {
     ctx.restoreGState()
 }
 
-/// The notch mark, drawn on the peel: a cream display whose top edge holds a dark notch with its camera.
-func notchMark(cx: CGFloat, cy: CGFloat, half: CGFloat) {
-    let s = half / 250   // the mark is designed on a 500 pt square
-    let ctx = NSGraphicsContext.current!.cgContext
-    let screen = NSRect(x: cx - 250 * s, y: cy - 165 * s, width: 500 * s, height: 330 * s)
+/// The screen's top edge: a dark bezel across the tile, the camera housing's home.
+let bezelBottom: CGFloat = 808
+
+/// The island as half an orange slice, hanging flat side up from the bezel where the notch would be: rind, pith and
+/// segments, with the camera lens in the slice's pithy centre and the leaf growing from the bezel beside it.
+func slice(_ ctx: CGContext) {
+    let cx: CGFloat = 512, cy = bezelBottom, r: CGFloat = 330
+    let half = NSBezierPath()
+    half.move(to: NSPoint(x: cx - r, y: cy))
+    half.appendArc(withCenter: NSPoint(x: cx, y: cy), radius: r, startAngle: 180, endAngle: 360)
+    half.close()
+    // A soft shadow on the screen below.
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -4), blur: 10, color: cg(0x8A3A00, 0.35))
-    color(0xFFF6E6, 0.97).setFill()
-    NSBezierPath(roundedRect: screen, xRadius: 46 * s, yRadius: 46 * s).fill()
+    ctx.setShadow(offset: CGSize(width: 0, height: -14), blur: 34, color: cg(0x5A2A00, 0.35))
+    color(0xF07A0A).setFill(); half.fill()
     ctx.restoreGState()
-    // The notch: square where it meets the top edge, rounded below, like the camera housing.
-    let w = 190 * s, h = 64 * s, r = 30 * s, top = screen.maxY, left = cx - w / 2
-    let notch = NSBezierPath()
-    notch.move(to: NSPoint(x: left, y: top))
-    notch.line(to: NSPoint(x: left, y: top - h + r))
-    notch.appendArc(withCenter: NSPoint(x: left + r, y: top - h + r), radius: r, startAngle: 180, endAngle: 270)
-    notch.line(to: NSPoint(x: left + w - r, y: top - h))
-    notch.appendArc(withCenter: NSPoint(x: left + w - r, y: top - h + r), radius: r, startAngle: 270, endAngle: 360)
-    notch.line(to: NSPoint(x: left + w, y: top))
-    notch.close()
-    color(0x15110E).setFill(); notch.fill()
-    let lens = NSRect(x: cx - 13 * s, y: top - h / 2 - 13 * s, width: 26 * s, height: 26 * s)
-    color(0x2B3550).setFill(); NSBezierPath(ovalIn: lens).fill()
-    color(0x7C8DB8, 0.8).setFill()
-    NSBezierPath(ovalIn: NSRect(x: lens.minX + 6 * s, y: lens.midY + 1 * s, width: 7 * s, height: 7 * s)).fill()
-    // A live activity under the notch: a short orange level bar, the app's whole idea in one stroke.
-    let bar = NSRect(x: cx - 120 * s, y: cy - 70 * s, width: 240 * s, height: 30 * s)
-    color(0xF2D9B8).setFill(); NSBezierPath(roundedRect: bar, xRadius: 15 * s, yRadius: 15 * s).fill()
-    var fill = bar; fill.size.width *= 0.62
-    color(0xF07A0A).setFill(); NSBezierPath(roundedRect: fill, xRadius: 15 * s, yRadius: 15 * s).fill()
+    // Rind: the shared peel, lit from the top left.
+    ctx.saveGState(); half.addClip(); peel(ctx, cx: cx, cy: cy, r: r); ctx.restoreGState()
+    // Pith.
+    let pithR = r - 26
+    let pith = NSBezierPath()
+    pith.move(to: NSPoint(x: cx - pithR, y: cy))
+    pith.appendArc(withCenter: NSPoint(x: cx, y: cy), radius: pithR, startAngle: 180, endAngle: 360)
+    pith.close()
+    color(0xFFF3DC).setFill(); pith.fill()
+    // Segments: five wedges with pith between them, juicier towards the rind.
+    let count = 5, gap: CGFloat = 9, inner: CGFloat = 54, outer = pithR - 12
+    let flesh = CGGradient(colorsSpace: sRGB, colors: [cg(0xFFC24A), cg(0xFF9A1F), cg(0xF5800E)] as CFArray,
+                           locations: [0, 0.55, 1])!
+    for i in 0..<count {
+        let a0 = CGFloat.pi + CGFloat(i) * .pi / CGFloat(count), a1 = a0 + .pi / CGFloat(count)
+        // Inset each side by half the gap, measured across the wedge, so the pith lines keep one width.
+        let d0 = asin(gap / 2 / outer), d1 = asin(gap / 2 / inner)
+        let wedge = NSBezierPath()
+        wedge.move(to: NSPoint(x: cx + cos(a0 + d1) * inner, y: cy + sin(a0 + d1) * inner))
+        wedge.line(to: NSPoint(x: cx + cos(a0 + d0) * outer, y: cy + sin(a0 + d0) * outer))
+        wedge.appendArc(withCenter: NSPoint(x: cx, y: cy), radius: outer, startAngle: (a0 + d0) * 180 / .pi,
+                        endAngle: (a1 - d0) * 180 / .pi)
+        wedge.line(to: NSPoint(x: cx + cos(a1 - d1) * inner, y: cy + sin(a1 - d1) * inner))
+        wedge.close()
+        ctx.saveGState(); wedge.addClip()
+        ctx.drawRadialGradient(flesh, startCenter: CGPoint(x: cx, y: cy), startRadius: inner,
+                               endCenter: CGPoint(x: cx, y: cy), endRadius: outer, options: [])
+        // Juice vesicles: a few light strokes along the wedge's middle.
+        let mid = (a0 + a1) / 2
+        color(0xFFFFFF, 0.22).setStroke()
+        for (k, off) in [(-0.12), 0.12].enumerated() {
+            let a = mid + CGFloat(off) * .pi / CGFloat(count)
+            let v = NSBezierPath()
+            let from = inner + 40 + CGFloat(k % 2) * 18, to = outer - 30 - CGFloat(k) * 10
+            v.move(to: NSPoint(x: cx + cos(a) * from, y: cy + sin(a) * from))
+            v.line(to: NSPoint(x: cx + cos(a) * to, y: cy + sin(a) * to))
+            v.lineWidth = 7; v.lineCapStyle = .round; v.stroke()
+        }
+        ctx.restoreGState()
+    }
+    // The camera: a lens in the slice's centre, half under the bezel like the real one.
+    let lensR: CGFloat = 24, lensC = NSPoint(x: cx, y: cy - 2)
+    color(0x15110E).setFill()
+    NSBezierPath(ovalIn: NSRect(x: lensC.x - lensR - 8, y: lensC.y - lensR - 8, width: (lensR + 8) * 2, height: (lensR + 8) * 2)).fill()
+    color(0x2B3550).setFill()
+    NSBezierPath(ovalIn: NSRect(x: lensC.x - lensR, y: lensC.y - lensR, width: lensR * 2, height: lensR * 2)).fill()
+    color(0x7C8DB8, 0.85).setFill()
+    NSBezierPath(ovalIn: NSRect(x: lensC.x - 12, y: lensC.y + 2, width: 9, height: 9)).fill()
 }
 
-/// The whole orange on a transparent canvas, drawn for an 824 pt tile centred in 1024 (the canvas is scaled to fill it).
+func bezel(_ ctx: CGContext) {
+    color(0x15110E).setFill()
+    NSRect(x: 0, y: bezelBottom, width: 1024, height: 1024 - bezelBottom).fill()
+}
+
+/// Bezel, slice and leaf on a transparent canvas, drawn for an 824 pt tile centred in 1024.
 func orange(_ ctx: CGContext) {
-    let cx: CGFloat = 512, cy: CGFloat = 470, r: CGFloat = 275
+    bezel(ctx)
+    slice(ctx)
+    leaf(ctx, at: CGPoint(x: 512 + 58, y: bezelBottom + 4), length: 120, angle: 0.12)
+    drop(ctx, at: CGPoint(x: 512, y: 330), size: 64)
+}
+
+/// One drop of juice falling from the slice: the island is live.
+func drop(_ ctx: CGContext, at p: CGPoint, size: CGFloat) {
+    let d = NSBezierPath()
+    d.move(to: NSPoint(x: p.x, y: p.y + size * 1.5))
+    d.curve(to: NSPoint(x: p.x + size / 2, y: p.y), controlPoint1: NSPoint(x: p.x + size * 0.1, y: p.y + size * 1.05),
+            controlPoint2: NSPoint(x: p.x + size / 2, y: p.y + size * 0.55))
+    d.appendArc(withCenter: NSPoint(x: p.x, y: p.y), radius: size / 2, startAngle: 0, endAngle: 180, clockwise: true)
+    d.curve(to: NSPoint(x: p.x, y: p.y + size * 1.5), controlPoint1: NSPoint(x: p.x - size / 2, y: p.y + size * 0.55),
+            controlPoint2: NSPoint(x: p.x - size * 0.1, y: p.y + size * 1.05))
+    d.close()
     ctx.saveGState()
-    color(0x000000, 0.22).setFill()
-    ctx.setShadow(offset: .zero, blur: 30, color: cg(0x000000, 0.3))
-    NSBezierPath(ovalIn: NSRect(x: cx - r * 0.8, y: cy - r - 30, width: r * 1.6, height: 56)).fill()
+    ctx.setShadow(offset: CGSize(width: 0, height: -6), blur: 14, color: cg(0x5A2A00, 0.3))
+    color(0xFF9A1F).setFill(); d.fill()
     ctx.restoreGState()
-    ctx.saveGState()
-    NSBezierPath(ovalIn: NSRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)).addClip()
-    peel(ctx, cx: cx, cy: cy, r: r)
+    ctx.saveGState(); d.addClip()
+    NSGradient(colors: [color(0xFFC864), color(0xF07A0A)])!.draw(in: d, angle: -60)
     ctx.restoreGState()
-    notchMark(cx: cx, cy: cy - 10, half: 172)
-    leaf(ctx, at: CGPoint(x: cx - 6, y: cy + r - 8), length: 150, angle: 0.25)
+    color(0xFFFFFF, 0.6).setFill()
+    NSBezierPath(ovalIn: NSRect(x: p.x - size * 0.26, y: p.y - size * 0.02, width: size * 0.16, height: size * 0.26)).fill()
 }
 
 /// Icon Composer's canvas is the whole 1024 square: the artwork, drawn for an 824 pt tile, is scaled to fill it.
