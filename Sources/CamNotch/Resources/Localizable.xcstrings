@@ -1182,16 +1182,6 @@
         }
       }
     },
-    "Drop files or folders onto the notch to hold them. Drag the stack into a folder to move them all there. Removing one from the tray never moves or deletes the file." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thả tệp hoặc thư mục lên notch để giữ tạm. Kéo chồng tệp vào một thư mục để chuyển tất cả tới đó. Bỏ một mục khỏi khay không bao giờ di chuyển hay xoá tệp."
-          }
-        }
-      }
-    },
     "Each refresh, about every 30 minutes while on, sends your location rounded to about 1 km to Open-Meteo. Neither the location nor the forecast is saved. Temperatures follow the unit in Language & Region settings." : {
       "localizations" : {
         "vi" : {
@@ -1278,16 +1268,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cảm giác như %@"
-          }
-        }
-      }
-    },
-    "File Tray" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khay tệp"
           }
         }
       }
@@ -2782,16 +2762,6 @@
         }
       }
     },
-    "Saved references" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liên kết đã lưu"
-          }
-        }
-      }
-    },
     "Saved references could not be read. The original store has been preserved." : {
       "localizations" : {
         "vi" : {
@@ -3228,16 +3198,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hôm nay"
-          }
-        }
-      }
-    },
-    "Tools" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Công cụ"
           }
         }
       }

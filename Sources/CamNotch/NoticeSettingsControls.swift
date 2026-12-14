@@ -7,13 +7,13 @@ struct NoticeSettingsControls: View {
         Section(tr("Mac and peripherals")) {
             Toggle(tr("Low-battery notices"), isOn: $model.preferences.batteryAlerts)
             Stepper(trf("Warn below %lld%%", model.preferences.lowBatteryThreshold), value: $model.preferences.lowBatteryThreshold, in: 5...50, step: 5)
-                .disabled(!model.preferences.batteryAlerts)
+                .enabled(model.preferences.batteryAlerts)
             Toggle(tr("Power connected / battery power"), isOn: $model.noticePreferences.powerChanges)
             Toggle(tr("Low Power Mode changes"), isOn: $model.noticePreferences.lowPowerChanges)
             Toggle(tr("Battery fully charged"), isOn: $model.noticePreferences.fullyCharged)
             Toggle(tr("Peripheral low-battery warnings"), isOn: $model.noticePreferences.peripheralLowBattery)
             Stepper(trf("Peripheral threshold: %lld%%", model.noticePreferences.peripheralThreshold), value: $model.noticePreferences.peripheralThreshold, in: 5...50, step: 5)
-                .disabled(!model.noticePreferences.peripheralLowBattery)
+                .enabled(model.noticePreferences.peripheralLowBattery)
             Text(tr("Peripheral readings may be cached. Unknown channels never mean 0%. Bluetooth access and device batteries are in Devices."))
                 .font(.caption).foregroundStyle(.secondary)
         }

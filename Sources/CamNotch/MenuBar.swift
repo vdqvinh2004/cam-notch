@@ -144,6 +144,9 @@ import SwiftUI
             menu.addItem(item(trf("Update to %@…", version), #selector(openUpdates)))
             menu.addItem(.separator())
         }
+        // The File Tray without dragging (keyboard, VoiceOver): an empty tray has no page in the notch to add from.
+        menu.addItem(item(tr("Add Files…"), #selector(addFiles)))
+        menu.addItem(.separator())
         menu.addItem(item(tr("Settings…"), #selector(openSettings), key: ","))
         menu.addItem(item(tr("Check for Updates…"), #selector(checkForUpdates)))
         menu.addItem(item(tr("About CamNotch"), #selector(about)))
@@ -192,6 +195,7 @@ import SwiftUI
     }
 
     @objc private func openSettings() { showSettings(nil) }
+    @objc private func addFiles() { bringToFront(); model.chooseFiles() }
     @objc private func openUpdates() { showSettings(.updates) }
     @objc private func checkForUpdates() {
         showSettings(.updates)
@@ -246,6 +250,12 @@ import SwiftUI
     /// so this asks to be frontmost. The protocol call avoids the deprecation warning.
     private func bringToFront() {
         (NSApp as LegacyActivation).activate(ignoringOtherApps: true)
+    }
+}
+
+extension AppDelegate: NSMenuItemValidation {
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        menuItem.action == #selector(addFiles) ? model.trayAvailable : true
     }
 }
 

@@ -7,9 +7,10 @@ import UserNotifications
 
 /// Settings panes, in toolbar order: General first and Updates last (Cam Design System), folded to fit a preference
 /// toolbar: Notices holds battery and Focus, HUD holds sound and display, Calendar holds weather. Now Playing has no pane:
-/// its switch is in General, and its status and Refresh are on the island's own player page.
+/// its switch is in General, and its status and Refresh are on the island's own player page. The File Tray has no pane:
+/// files are dropped on the notch, or added with Add Files… in the menu bar menu or on the tray's page.
 enum SettingsPane: String, CaseIterable {
-    case general, notices, hud, devices, calendar, tools, lockScreen, updates
+    case general, notices, hud, devices, calendar, lockScreen, updates
     var title: String {
         switch self {
         case .general: tr("General")
@@ -17,7 +18,6 @@ enum SettingsPane: String, CaseIterable {
         case .hud: tr("HUD")
         case .devices: tr("Devices")
         case .calendar: tr("Calendar")
-        case .tools: tr("Tools")
         case .lockScreen: tr("Lock Screen")
         case .updates: tr("Updates")
         }
@@ -29,10 +29,17 @@ enum SettingsPane: String, CaseIterable {
         case .hud: "speaker.wave.2"
         case .devices: "headphones"
         case .calendar: "calendar"
-        case .tools: "tray"
         case .lockScreen: "lock.display"
         case .updates: "arrow.down.circle"
         }
+    }
+}
+
+extension View {
+    /// A setting that applies only while another is on: disabled, and drawn so. In a grouped Form a disabled switch,
+    /// stepper or labelled row keeps a full-strength label (seen on macOS 27), so it still looks usable.
+    func enabled(_ on: Bool) -> some View {
+        disabled(!on).foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
     }
 }
 
@@ -50,7 +57,6 @@ struct SettingsPaneView: View {
             case .hud: HUDSettings(model: model)
             case .devices: CamSettingsPane { ConnectivitySettingsControls(provider: model.connectivity) }
             case .calendar: CalendarSettings(model: model)
-            case .tools: ToolsSettings(model: model)
             case .lockScreen: LockScreenSettings(model: model)
             case .updates: UpdateSettings(shell: shell, updates: shell.updates)
             }
@@ -254,23 +260,6 @@ struct CalendarSettings: View {
     }
 }
 
-struct ToolsSettings: View {
-    @Bindable var model: AppModel
-    var body: some View {
-        CamSettingsPane {
-            AttentionSection(model: model)
-            Section {
-                LabeledContent(tr("Saved references"), value: "\(model.trayItems.count)")
-                Button(tr("Add Files…")) { model.chooseFiles() }.disabled(!model.trayAvailable)
-            } header: {
-                Text(tr("File Tray"))
-            } footer: {
-                Text(tr("Drop files or folders onto the notch to hold them. Drag the stack into a folder to move them all there. Removing one from the tray never moves or deletes the file."))
-            }
-        }
-    }
-}
-
 struct LockScreenSettings: View {
     @Bindable var model: AppModel
 
@@ -281,12 +270,12 @@ struct LockScreenSettings: View {
             Section {
                 Toggle(tr("Show widgets on the lock screen"), isOn: $model.lockScreen.widgets)
                     .disabled(!LockScreenController.available)
-                Toggle(tr("Now Playing"), isOn: $model.lockScreen.nowPlaying).disabled(!widgets)
-                Toggle(tr("Battery"), isOn: $model.lockScreen.battery).disabled(!widgets)
-                Toggle(tr("Bluetooth device batteries"), isOn: $model.lockScreen.connectivity).disabled(!widgets)
-                Toggle(tr("Focus"), isOn: $model.lockScreen.focus).disabled(!widgets)
-                Toggle(tr("Weather"), isOn: $model.lockScreen.weather).disabled(!widgets)
-                Toggle(tr("Next event"), isOn: $model.lockScreen.calendar).disabled(!widgets)
+                Toggle(tr("Now Playing"), isOn: $model.lockScreen.nowPlaying).enabled(widgets)
+                Toggle(tr("Battery"), isOn: $model.lockScreen.battery).enabled(widgets)
+                Toggle(tr("Bluetooth device batteries"), isOn: $model.lockScreen.connectivity).enabled(widgets)
+                Toggle(tr("Focus"), isOn: $model.lockScreen.focus).enabled(widgets)
+                Toggle(tr("Weather"), isOn: $model.lockScreen.weather).enabled(widgets)
+                Toggle(tr("Next event"), isOn: $model.lockScreen.calendar).enabled(widgets)
                 if LockScreenController.available {
                     Button(tr("Preview for 8 Seconds")) { model.previewLockScreen?() }.disabled(!widgets)
                 } else {
@@ -317,13 +306,13 @@ struct LockScreenSettings: View {
                     }
                 }
             }
-            .disabled(!widgets || !model.lockScreen.nowPlaying)
+            .enabled(widgets && model.lockScreen.nowPlaying)
             Section {
                 Toggle(tr("Play a sound on lock and unlock"), isOn: $model.noticePreferences.lockSounds)
                 Toggle(tr("Keep the display on after locking"), isOn: $model.lockScreen.keepAwake)
                 Stepper(model.lockScreen.keepAwakeMinutes == 1 ? tr("For 1 minute") : trf("For %lld minutes", model.lockScreen.keepAwakeMinutes),
                         value: $model.lockScreen.keepAwakeMinutes, in: LockScreenPreferences.keepAwakeRange)
-                    .disabled(!model.lockScreen.keepAwake)
+                    .enabled(model.lockScreen.keepAwake)
             } header: {
                 Text(tr("Lock and unlock"))
             } footer: {
