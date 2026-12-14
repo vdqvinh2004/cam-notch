@@ -20,12 +20,8 @@ import CamNotchCore
     model.handleConnectivityChanges([ConnectivityChange(device: device, connected: true)], at: time)
     model.handleAudioChange(previous: speakers, current: headphones, at: time.addingTimeInterval(0.1))
     #expect(model.notices.current?.connection?.connected == true)
+    // The output is the device just connected: its wings said so, and no output notice follows.
     model.notices.expire(at: time.addingTimeInterval(5.1))
-    #expect(model.notices.current?.kind == .audioOutput)
-    #expect(model.notices.current?.audioOutput?.name == "Fixture headphones")
-    model.notices.expire(at: time.addingTimeInterval(6.9))
-    #expect(model.notices.current?.kind == .audioOutput)
-    model.notices.expire(at: time.addingTimeInterval(7.2))
     #expect(model.notices.current == nil)
     model.handleConnectivityChanges([ConnectivityChange(device: device, connected: false)], at: time.addingTimeInterval(10))
     model.handleAudioChange(previous: headphones, current: AudioState(), at: time.addingTimeInterval(10.1))
@@ -85,4 +81,26 @@ import CamNotchCore
     model.handlePeripheralSample([other], at: time.addingTimeInterval(1))
     model.notices.expire(at: time.addingTimeInterval(3.1))
     #expect(model.notices.current == nil)
+}
+
+@Test @MainActor func outputNoticeCarriesTheNewOutputsOwnVolume() throws {
+    let suite = "CamNotchTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let model = AppModel(defaults: defaults, trayFile: root.appendingPathComponent("tray.json"))
+    defer { model.stop() }
+    let time = Date(timeIntervalSince1970: 200_000)
+    let speakers = AudioState(output: AudioOutput(id: 1, uid: "fixture-mac", name: "Fixture Mac", appearance: .mac), volume: 0.4, muted: false)
+    let pods = AudioState(output: AudioOutput(id: 2, uid: "fixture-pods", name: "Fixture pods", appearance: .headphones), volume: 0.7, muted: true)
+    model.handleAudioChange(previous: AudioState(), current: speakers, at: time)
+    model.handleAudioChange(previous: speakers, current: pods, at: time.addingTimeInterval(1))
+    #expect(model.notices.current?.audioOutput?.name == "Fixture pods")
+    #expect(model.notices.current?.audioOutput?.uid == "fixture-pods")
+    #expect(model.notices.current?.percent == 70) // the pods' level, not the speakers' 40
+    #expect(model.notices.current?.active == true)
+    model.handleAudioChange(previous: pods, current: speakers, at: time.addingTimeInterval(5))
+    #expect(model.notices.current?.audioOutput?.name == "Fixture Mac")
+    #expect(model.notices.current?.percent == 40)
 }

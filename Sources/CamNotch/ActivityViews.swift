@@ -32,7 +32,7 @@ enum ActivityLayout {
         return switch tab {
         case .media: model.media.status == .ready ? (model.media.error == nil ? 96 : 112) : status
         case .calendar: model.liveEvent == nil ? status : 64
-        case .weather: model.weather.forecast != nil ? 132 : status
+        case .weather: model.weather.forecast != nil ? 164 : status // the days in columns, as the hours
         case .files: !model.trayAvailable ? status : (model.trayItems.isEmpty ? 84 : 112)
         case .live: 64 + CGFloat(max(0, liveRows - 1)) * 48
         }
@@ -98,7 +98,7 @@ struct ActivityAccessory: View {
     var body: some View {
         switch tab {
         case .media:
-            if model.media.status == .ready && model.media.snapshot.playing { PlayingIndicator().foregroundStyle(.secondary) }
+            if model.media.status == .ready && model.media.snapshot.playing { PlayingIndicator(tint: model.media.artworkTint) }
         case .calendar:
             if let event = model.liveEvent { EventCountdown(event: event) }
         case .weather:
@@ -135,12 +135,14 @@ struct IslandIconButton: View {
 
 /// Four bars that bounce in Core Animation. The render server runs the animation, so a playing track costs the app no
 /// frames: a SwiftUI symbol effect or a TimelineView re-rendered the whole island each frame or tick (8–11 % CPU measured).
-/// Paused, the bars rest low and dim.
+/// Paused, the bars rest low and dim. In the track's artwork colour, as its progress outline is; dim white without one.
 struct PlayingIndicator: NSViewRepresentable {
     var playing = true
+    var tint: Color?
     func makeNSView(context: Context) -> WaveformBars { WaveformBars() }
     func updateNSView(_ view: WaveformBars, context: Context) {
         view.state = !playing ? .paused : context.environment.accessibilityReduceMotion ? .still : .bouncing
+        view.color = tint.map { NSColor($0).cgColor } ?? WaveformBars.neutral
     }
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: WaveformBars, context: Context) -> CGSize? { WaveformBars.size }
 }
@@ -151,12 +153,14 @@ final class WaveformBars: NSView {
     private let bars: [CALayer] = (0..<4).map { _ in CALayer() }
     enum State { case bouncing, still, paused }
     var state = State.bouncing { didSet { if state != oldValue { configure() } } }
+    static let neutral = NSColor(white: 1, alpha: 0.6).cgColor
+    var color = WaveformBars.neutral { didSet { if color != oldValue { bars.forEach { $0.backgroundColor = color } } } }
 
     init() {
         super.init(frame: CGRect(origin: .zero, size: Self.size))
         wantsLayer = true
         for (index, bar) in bars.enumerated() {
-            bar.backgroundColor = NSColor(white: 1, alpha: 0.6).cgColor
+            bar.backgroundColor = color
             bar.cornerRadius = 1.25
             bar.frame = CGRect(x: CGFloat(index) * 4.5 + 0.5, y: 0, width: 2.5, height: Self.size.height)
             layer?.addSublayer(bar)
@@ -586,13 +590,16 @@ private struct WeatherDay: View {
     let low: String
     let spoken: String
     var body: some View {
-        HStack(spacing: 4) {
-            Text(label).foregroundStyle(.secondary)
-            Image(systemName: symbol).symbolRenderingMode(.multicolor)
-            Text(high).monospacedDigit()
-            Text(low).foregroundStyle(.secondary).monospacedDigit()
+        // A column as the hours are: the day, its weather, then high and low.
+        VStack(spacing: 3) {
+            Text(label).font(.caption2.weight(.medium)).foregroundStyle(.secondary)
+            Image(systemName: symbol).symbolRenderingMode(.multicolor).font(.system(size: 15)).frame(height: 18)
+            HStack(spacing: 4) {
+                Text(high).font(.caption.weight(.medium))
+                Text(low).font(.caption).foregroundStyle(.secondary)
+            }
+            .monospacedDigit()
         }
-        .font(.caption)
         .lineLimit(1).minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)

@@ -6,14 +6,14 @@ import CamNotchCore
 import UserNotifications
 
 /// Settings panes, in toolbar order: General first and Updates last (Cam Design System), folded to fit a preference
-/// toolbar: Notices holds battery and Focus, HUD holds sound and display, Calendar holds weather.
+/// toolbar: Notices holds battery and Focus, HUD holds sound and display, Calendar holds weather. Now Playing has no pane:
+/// its switch is in General, and its status and Refresh are on the island's own player page.
 enum SettingsPane: String, CaseIterable {
-    case general, notices, media, hud, devices, calendar, tools, lockScreen, updates
+    case general, notices, hud, devices, calendar, tools, lockScreen, updates
     var title: String {
         switch self {
         case .general: tr("General")
         case .notices: tr("Notices")
-        case .media: tr("Media")
         case .hud: tr("HUD")
         case .devices: tr("Devices")
         case .calendar: tr("Calendar")
@@ -26,7 +26,6 @@ enum SettingsPane: String, CaseIterable {
         switch self {
         case .general: "gearshape"
         case .notices: "bell.badge"
-        case .media: "music.note"
         case .hud: "speaker.wave.2"
         case .devices: "headphones"
         case .calendar: "calendar"
@@ -48,7 +47,6 @@ struct SettingsPaneView: View {
             switch pane {
             case .general: GeneralSettings(model: model, shell: shell)
             case .notices: NoticesSettings(model: model)
-            case .media: MediaSettings(model: model)
             case .hud: HUDSettings(model: model)
             case .devices: CamSettingsPane { ConnectivitySettingsControls(provider: model.connectivity) }
             case .calendar: CalendarSettings(model: model)
@@ -171,24 +169,6 @@ struct NoticesSettings: View {
     }
 }
 
-struct MediaSettings: View {
-    @Bindable var model: AppModel
-    var body: some View {
-        CamSettingsPane {
-            AttentionSection(model: model)
-            Section {
-                LabeledContent(tr("Status")) { MediaStatusLabel(media: model.media) }
-                if let error = model.media.error { CamStatusLabel(error, systemImage: "exclamationmark.triangle", tone: .warning) }
-                Button(tr("Refresh Media")) { model.media.refresh() }
-            } header: {
-                Text(tr("Now Playing"))
-            } footer: {
-                Text(tr("Reads the system's Now Playing information. No microphone or system-audio capture is started. Playback controls and seeking appear only when the current player supports them."))
-            }
-        }
-    }
-}
-
 private struct WeatherStatusLabel: View {
     let weather: WeatherProvider
     var body: some View {
@@ -198,18 +178,6 @@ private struct WeatherStatusLabel: View {
         case .ready: CamStatusLabel(weather.error == nil ? tr("Up to date") : tr("Showing the last forecast"),
                                     systemImage: weather.error == nil ? "checkmark.circle.fill" : "clock.badge.exclamationmark",
                                     tone: weather.error == nil ? .success : .warning)
-        case .unavailable: CamStatusLabel(tr("Unavailable"), systemImage: "exclamationmark.triangle", tone: .warning)
-        }
-    }
-}
-
-private struct MediaStatusLabel: View {
-    let media: MediaProvider
-    var body: some View {
-        switch media.status {
-        case .loading: CamStatusLabel(tr("Connecting…"), systemImage: "hourglass")
-        case .ready: CamStatusLabel(media.snapshot.playing ? tr("Playing") : tr("Paused"), systemImage: media.snapshot.playing ? "play.fill" : "pause.fill", tone: .success)
-        case .empty: CamStatusLabel(tr("Nothing playing"), systemImage: "music.note")
         case .unavailable: CamStatusLabel(tr("Unavailable"), systemImage: "exclamationmark.triangle", tone: .warning)
         }
     }

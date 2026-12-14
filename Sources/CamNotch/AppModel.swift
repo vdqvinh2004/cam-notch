@@ -225,7 +225,7 @@ final class AppModel {
         transfers.finished = { [weak self] transfer in
             guard let self, !self.noticesSuspended else { return }
             _ = self.notices.show(title: transfer.kind == .airDrop ? tr("AirDrop received") : tr("Download finished"),
-                                  message: transfer.name, now: Date(), duration: 3)
+                                  message: transfer.name, now: Date(), duration: 3, kind: .transfer, url: transfer.url)
         }
         if preferences.transferActivity { transfers.start() }
         calendar.refresh()
@@ -261,11 +261,13 @@ final class AppModel {
         if previous.output?.uid != current.output?.uid {
             // Route initialization can report several levels; these are not volume gestures.
             audioRouteQuietUntil = date.addingTimeInterval(1)
+            // AirPods connecting switch the output a moment before their connection is announced: that notice says both.
             if soundNoticesEnabled, !hardwareHUD.enabled, let priorOutput, let output = current.output,
-               priorOutput.uid != output.uid {
+               priorOutput.uid != output.uid, !(connectivity.noticesEnabled && connectivity.arriving(named: output.name)) {
                 _ = notices.show(title: tr("Audio output"), message: output.name, now: date, duration: 2,
                                  audioOutput: AudioOutputNotice(name: output.name, appearance: output.appearance,
-                                                                iconURL: output.appearance == .mac ? nil : output.iconURL))
+                                                                iconURL: output.appearance == .mac ? nil : output.iconURL, uid: output.uid),
+                                 percent: VolumeScalar.percentage(current.volume), active: current.muted)
             }
             return
         }
@@ -353,7 +355,8 @@ final class AppModel {
             }
             if let first = updates.first {
                 let details = ([value.percentage.map { "\($0)%" }].compactMap { $0 } + updates.dropFirst().map(\.title)).joined(separator: " · ")
-                _ = notices.show(title: first.title, message: details, now: date, duration: 5, kind: first.kind)
+                _ = notices.show(title: first.title, message: details, now: date, duration: 5, kind: first.kind,
+                                 percent: value.percentage, active: first.kind == .lowPower ? value.lowPower : value.onAC)
             }
         }
         if !preferences.batteryAlerts || value.onAC || value.charging ||
@@ -379,7 +382,8 @@ final class AppModel {
             self.notices.setFocusRestricted(current?.active ?? true)
             guard let previous, let current, previous != current else { return }
             _ = self.notices.show(title: current.active ? tr("Focus on") : tr("Focus off"),
-                                  message: current.active ? (current.name ?? tr("Focus")) : "", now: Date(), duration: 5, kind: .focus)
+                                  message: current.active ? (current.name ?? tr("Focus")) : "", now: Date(), duration: 5, kind: .focus,
+                                  active: current.active)
         }
         focus.start()
         notices.setFocusRestricted(focus.snapshot?.active ?? true)
@@ -414,7 +418,9 @@ final class AppModel {
             switch warning.channel { case .device: channel = tr("Device"); case .left: channel = tr("Left"); case .right: channel = tr("Right"); case .caseBattery: channel = tr("Case") }
             return "\(warning.device.name) · \(channel) \(warning.percentage)%"
         }.joined(separator: "; ")
-        let admitted = notices.show(title: tr("Low peripheral battery"), message: details, now: date, duration: 8, kind: .peripheralBattery)
+        let lowest = warnings.min { $0.percentage < $1.percentage }
+        let admitted = notices.show(title: tr("Low peripheral battery"), message: details, now: date, duration: 8, kind: .peripheralBattery,
+                                    percent: lowest?.percentage, device: lowest?.device)
         peripheralNoticeDeviceIDs = admitted == nil ? [] : Set(warnings.prefix(3).map { $0.device.id })
         systemNotifier?("Low peripheral battery", trf("Battery levels below %lld%%: %lld. Values may be cached.", noticePreferences.peripheralThreshold, warnings.count))
     }
@@ -521,9 +527,10 @@ final class AppModel {
                 guard audio.state.canSetMute, let muted = audio.state.muted else { return .passThrough }
                 audio.setMuted(!muted)
                 guard audio.error == nil, audio.state.output == output, audio.state.muted == !muted else { return .uncertain }
-                _ = notices.show(title: !muted ? tr("Muted") : tr("Unmuted"), message: tr("Audio output"), now: Date(), duration: 1.5,
+                _ = notices.show(title: !muted ? tr("Muted") : tr("Unmuted"), message: output.name, now: Date(), duration: 1.5,
                                  level: audio.state.volume.flatMap { NoticeLevel(kind: .volume, value: Double($0), muted: !muted,
-                                                                               previousValue: muted ? 0 : Double($0), decibels: audio.state.decibels) })
+                                                                               previousValue: muted ? 0 : Double($0), decibels: audio.state.decibels) },
+                                 kind: .volume, active: !muted)
             } else {
                 guard audio.state.canSetVolume, audio.state.muted == false, let initial = audio.state.volume else { return .passThrough }
                 let target = min(1, max(0, Double(initial) + (action == .volumeUp ? step : -step)))

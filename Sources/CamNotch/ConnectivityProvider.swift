@@ -143,6 +143,9 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
         if noticesEnabled && !events.isEmpty { changed?(events) }
     }
 
+    /// A device of this name has just connected and its notice is still to come.
+    func arriving(named name: String) -> Bool { devices.contains { $0.name == name && changes.arriving($0.id) } }
+
     func stop() {
         requested = false
         polling?.cancel()

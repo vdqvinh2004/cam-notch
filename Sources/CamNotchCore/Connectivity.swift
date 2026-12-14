@@ -17,6 +17,11 @@ public struct PeripheralBattery: Equatable, Sendable {
         right = valid("right")
         caseLevel = valid("case")
     }
+
+    /// The one level a compact view shows: the emptier earbud, else the device, else the case.
+    public var lowest: Int? {
+        [left, right].compactMap { $0 }.min() ?? single ?? caseLevel
+    }
 }
 
 public enum PeripheralAppearance: Sendable {
@@ -42,6 +47,15 @@ public struct ConnectedPeripheral: Equatable, Identifiable, Sendable {
         self.battery = battery
         self.appearance = appearance
     }
+
+    /// shortcut: AirPods are told by their name (Bluetooth reports no model), so a renamed pair shows the headphones symbol.
+    public var symbol: String {
+        let name = name.lowercased()
+        if name.contains("airpods max") { return "airpodsmax" }
+        if name.contains("airpods pro") { return "airpodspro" }
+        if name.contains("airpods") { return "airpods" }
+        return appearance == .headphones ? "headphones" : "antenna.radiowaves.left.and.right"
+    }
 }
 
 public struct ConnectivityChange: Equatable, Sendable {
@@ -62,6 +76,9 @@ public struct ConnectivityChanges: Sendable {
     public init() {}
 
     public mutating func reset() { self = Self() }
+
+    /// Seen connected but not yet announced: its notice comes once the change has held for a second.
+    public func arriving(_ id: String) -> Bool { candidateIDs?.contains(id) == true && settled?[id] == nil }
 
     public mutating func observe(_ devices: [ConnectedPeripheral], at now: Date) -> [ConnectivityChange] {
         let snapshot = Dictionary(devices.prefix(64).map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })

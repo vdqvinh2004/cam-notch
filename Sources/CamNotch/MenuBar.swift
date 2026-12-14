@@ -214,7 +214,8 @@ import SwiftUI
 
     private func makeSettings() -> CamSettingsWindow {
         let panes = SettingsPane.allCases.map { pane in CamSettingsWindow.Pane(id: pane.rawValue, symbol: pane.symbol) { pane.title } }
-        let stored = UserDefaults.standard.string(forKey: "settingsPane") ?? SettingsPane.general.rawValue
+        // A pane remembered from an older version (Media) may no longer exist.
+        let stored = (UserDefaults.standard.string(forKey: "settingsPane").flatMap(SettingsPane.init(rawValue:)) ?? .general).rawValue
         let settings = CamSettingsWindow(name: "CamNotch", panes: panes, selected: stored) { [model, shell] id in
             SettingsPaneView(model: model, shell: shell, pane: SettingsPane(rawValue: id) ?? .general)
         }

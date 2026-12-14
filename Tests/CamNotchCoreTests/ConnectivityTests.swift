@@ -110,3 +110,25 @@ private final class WrongBatterySignature: NSObject {
     #expect(CNReadBluetoothBattery(NSObject()).isEmpty)
     #expect(CNReadBluetoothBattery(WrongBatterySignature()).isEmpty)
 }
+
+@Test func compactPeripheralShowsEmptierEarbudAndAirPodsSymbol() {
+    #expect(PeripheralBattery(values: ["left": 80, "right": 40, "case": 10]).lowest == 40)
+    #expect(PeripheralBattery(values: ["single": 70, "case": 10]).lowest == 70)
+    #expect(PeripheralBattery(values: ["case": 0]).lowest == nil)
+    #expect(ConnectedPeripheral(id: "a", name: "Vinh’s AirPods Pro").symbol == "airpodspro")
+    #expect(ConnectedPeripheral(id: "b", name: "AirPods Max").symbol == "airpodsmax")
+    #expect(ConnectedPeripheral(id: "c", name: "Speaker", appearance: .headphones).symbol == "headphones")
+}
+
+@Test func batteryAndConnectionNoticesTakeTheCompactWings() {
+    var notices = NoticeState()
+    let change = ConnectivityChange(device: headphones, connected: true)
+    _ = notices.show(title: "Bluetooth connected", message: "", now: start, duration: 5, connection: change)
+    #expect(notices.current?.compact == true)
+    _ = notices.show(title: "Power connected", message: "", now: start, duration: 5, kind: .power, percent: 140)
+    #expect(notices.current?.compact == true)
+    #expect(notices.current?.percent == nil) // out of range is dropped, never drawn as a full ring
+    var calendar = NoticeState()
+    _ = calendar.show(title: "Calendar event soon", message: "", now: start, duration: 5, kind: .calendar)
+    #expect(calendar.current?.compact == false)
+}

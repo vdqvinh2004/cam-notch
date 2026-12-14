@@ -1952,16 +1952,6 @@
         }
       }
     },
-    "Media" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đang phát"
-          }
-        }
-      }
-    },
     "Microphone" : {
       "localizations" : {
         "vi" : {
@@ -2057,7 +2047,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã tắt tiếng"
+            "value" : "Tắt tiếng"
           }
         }
       }
@@ -2682,26 +2672,6 @@
         }
       }
     },
-    "Reads the system's Now Playing information. No microphone or system-audio capture is started. Format badges appear only when the system reports the format for the current track." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đọc thông tin Đang phát của hệ thống. Không thu micrô hay âm thanh hệ thống. Nhãn định dạng chỉ hiện khi hệ thống báo định dạng của bài hiện tại."
-          }
-        }
-      }
-    },
-    "Reads the system's Now Playing information. No microphone or system-audio capture is started. Playback controls and seeking appear only when the current player supports them." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đọc thông tin Đang phát của hệ thống. Không bật micro hay ghi âm thanh hệ thống. Nút điều khiển và tua chỉ hiện khi trình phát hiện tại hỗ trợ."
-          }
-        }
-      }
-    },
     "Receiving with AirDrop" : {
       "localizations" : {
         "vi" : {
@@ -2738,16 +2708,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Làm mới"
-          }
-        }
-      }
-    },
-    "Refresh Media" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Làm mới đa phương tiện"
           }
         }
       }
@@ -3407,7 +3367,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã bật tiếng"
+            "value" : "Bật tiếng"
           }
         }
       }

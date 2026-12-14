@@ -4,7 +4,7 @@ import CamNotchCore
 
 /// QA builds only (`CAMNOTCH_SWIFT_FLAGS=-DCAMNOTCH_QA scripts/build-app.sh`): stages the activities named in CAMNOTCH_QA,
 /// comma-separated, for screenshots of states that cannot be produced on demand: call, mic, camera, recording, paused,
-/// no-media, event-now, files=N, compact, settings, expand=<tab>. Capture times start 104 s back so timers show minutes.
+/// no-media, event-now, files=N, compact, settings, expand=<tab>, notice=airpods|airpods-off|power|focus|output|mute|accessory|hourly|download, transfer=<0–100>. Capture times start 104 s back so timers show minutes.
 extension AppModel {
     func stageQAScene() {
         guard let scene = ProcessInfo.processInfo.environment["CAMNOTCH_QA"] else { return }
@@ -27,9 +27,42 @@ extension AppModel {
                                               allDay: false, calendarName: "Work", calendarColor: .systemOrange, meetingURL: nil))
             }
             for item in items where item.hasPrefix("files=") { qaHold(Int(item.dropFirst(6)) ?? 0) }
+            for item in items where item.hasPrefix("transfer=") { transfers.qaShow((Double(item.dropFirst(9)) ?? 0) / 100) }
+            for item in items where item.hasPrefix("notice=") { qaNotice(String(item.dropFirst(7))) }
             if items.contains("compact") { preferences.compactIsland = true } // saved: back up the defaults domain first
             if items.contains("settings") { showSettings?(.general) }
             for item in items where item.hasPrefix("expand=") { presentActivity?(ActivityTab(rawValue: String(item.dropFirst(7)))) }
+        }
+    }
+
+    private func qaNotice(_ name: String) {
+        let now = Date()
+        notices.clear() // a real notice (low battery) would otherwise outrank the staged one
+        switch name {
+        case "airpods":
+            let pods = ConnectedPeripheral(id: "qa", name: "AirPods Pro", battery: PeripheralBattery(values: ["left": 82, "right": 76, "case": 40]),
+                                           appearance: .headphones)
+            _ = notices.show(title: tr("Bluetooth connected"), message: pods.name, now: now, duration: 30,
+                             connection: ConnectivityChange(device: pods, connected: true))
+        case "airpods-off":
+            _ = notices.show(title: tr("Bluetooth disconnected"), message: "AirPods Pro", now: now, duration: 30,
+                             connection: ConnectivityChange(device: ConnectedPeripheral(id: "qa", name: "AirPods Pro", appearance: .headphones), connected: false))
+        case "power": _ = notices.show(title: tr("Power connected"), message: "64%", now: now, duration: 30, kind: .power, percent: 64, active: true)
+        case "focus": _ = notices.show(title: tr("Focus on"), message: tr("Focus"), now: now, duration: 30, kind: .focus, active: true)
+        case "output":
+            _ = notices.show(title: tr("Audio output"), message: "AirPods Pro", now: now, duration: 30,
+                             audioOutput: AudioOutputNotice(name: "AirPods Pro", appearance: .headphones), percent: 60, active: false)
+        case "mute": _ = notices.show(title: tr("Muted"), message: "MacBook Pro Speakers", now: now, duration: 30, kind: .volume, active: true)
+        case "accessory":
+            _ = notices.show(title: tr("Low peripheral battery"), message: "", now: now, duration: 30, kind: .peripheralBattery,
+                             percent: 15, device: ConnectedPeripheral(id: "qa", name: "AirPods Pro", appearance: .headphones))
+        case "hourly":
+            _ = notices.show(title: tr("On the hour"), message: now.formatted(date: .omitted, time: .shortened), now: now, duration: 30, kind: .hourly)
+        case "download":
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("Bao-cao-tong-ket-du-an-CamNotch-quy-4-2026-ban-cuoi-cung.pdf")
+            FileManager.default.createFile(atPath: file.path, contents: Data())
+            _ = notices.show(title: tr("Download finished"), message: file.lastPathComponent, now: now, duration: 30, kind: .transfer, url: file)
+        default: break
         }
     }
 }

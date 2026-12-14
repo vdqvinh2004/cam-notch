@@ -8,11 +8,7 @@ struct NoticeView: View {
 
     var body: some View {
         Group {
-            if let connection = notice.connection {
-                ConnectivityNoticeView(change: connection).id(notice.id)
-            } else if let output = notice.audioOutput {
-                AudioOutputNoticeView(output: output, showName: options.showOutputName).id(notice.id)
-            } else if let level = notice.level {
+            if let level = notice.level {
                 LevelNoticeView(level: level, options: options).id(level.kind)
             } else {
                 StatusNoticeView(notice: notice, artwork: artwork)
@@ -36,11 +32,7 @@ private struct LevelNoticeView: View {
     }
 
     var body: some View {
-        VStack(spacing: 4) {
-            if level.kind == .battery {
-                Text(tr("Low battery")).font(.caption).foregroundStyle(.orange)
-            }
-            HStack(spacing: 12) {
+        HStack(spacing: 12) {
             if options.showHUDSymbol {
                 Image(systemName: symbol).font(.body).frame(width: 20).accessibilityHidden(true)
             }
@@ -57,7 +49,6 @@ private struct LevelNoticeView: View {
             .frame(height: 8)
             if options.showPercentage {
             numericLabel.font(.caption).monospacedDigit().fixedSize()
-            }
             }
         }
         .padding(.horizontal, 24)
@@ -101,7 +92,6 @@ private struct LevelNoticeView: View {
     }
 
     private var symbol: String {
-        if level.kind == .battery { return "battery.25percent" }
         if level.kind == .brightness { return "sun.max.fill" }
         if level.muted { return "speaker.slash.fill" }
         return level.value == 0 ? "speaker.fill" : "speaker.wave.2.fill"

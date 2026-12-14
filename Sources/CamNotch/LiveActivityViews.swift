@@ -183,9 +183,13 @@ struct LiveGlyph: View {
             else { Image(systemName: ActivityTab.calendar.symbol) }
         case .transfer:
             if let transfer = model.transfers.current {
-                TransferRing(fraction: transfer.fraction, size: diameter - 8)
-                    .overlay { Image(systemName: "arrow.down").font(.system(size: diameter * 0.3, weight: .bold)) }
-                    .foregroundStyle(.blue)
+                Group {
+                    if let fraction = transfer.fraction { LevelRing(percent: LevelRing.percent(fraction), size: diameter - 8) }
+                    else {
+                        ProgressRing(fraction: nil, size: diameter - 8)
+                            .overlay { Image(systemName: "arrow.down").font(.system(size: diameter * 0.3, weight: .bold)) }
+                    }
+                }.foregroundStyle(.blue)
             }
         }
     }
@@ -317,7 +321,23 @@ struct CaptureIndicators: View {
     }
 }
 
-struct TransferRing: View {
+/// A level as a ring with its number inside, as the iPhone shows AirPods' battery. No "%": the ring says it is a share.
+struct LevelRing: View {
+    let percent: Int
+    let size: CGFloat
+    /// Rounded down, so a transfer shows 100 only once it is done.
+    static func percent(_ fraction: Double) -> Int { min(100, max(0, Int(fraction * 100))) }
+    var body: some View {
+        ProgressRing(fraction: Double(percent) / 100, size: size)
+            .overlay {
+                Text(percent, format: .number).monospacedDigit()
+                    .font(.system(size: size * (percent >= 100 ? 0.36 : 0.41), weight: .bold)) // "100" still fits
+            }
+            .accessibilityRepresentation { Text(Double(percent) / 100, format: .percent.precision(.fractionLength(0))) }
+    }
+}
+
+struct ProgressRing: View {
     let fraction: Double?
     let size: CGFloat
     var body: some View {

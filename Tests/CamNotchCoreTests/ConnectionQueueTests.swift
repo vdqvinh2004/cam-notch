@@ -54,3 +54,49 @@ private let epoch = Date(timeIntervalSince1970: 40_000)
     state.expire(at: epoch.addingTimeInterval(60))
     #expect(state.current == nil)
 }
+
+private func device(_ name: String) -> ConnectedPeripheral { ConnectedPeripheral(id: name, name: name) }
+
+@Test func outputOfTheDeviceJustConnectedIsNotAnnouncedTwice() {
+    var state = NoticeState()
+    let pods = device("AirPods Pro")
+    // The output switched first: the connection replaces it instead of queueing it behind.
+    _ = state.show(title: "Audio output", message: "", now: epoch, duration: 2, audioOutput: AudioOutputNotice(name: "AirPods Pro"))
+    _ = state.show(title: "Connected", message: "", now: epoch.addingTimeInterval(0.5), duration: 5,
+                   connection: ConnectivityChange(device: pods, connected: true))
+    // The output switched after: nothing more to show.
+    let late = state.show(title: "Audio output", message: "", now: epoch.addingTimeInterval(1), duration: 2,
+                          audioOutput: AudioOutputNotice(name: "AirPods Pro"))
+    #expect(late == nil)
+    state.expire(at: epoch.addingTimeInterval(5.6))
+    #expect(state.current == nil)
+    // Another output still queues behind the connection.
+    _ = state.show(title: "Connected", message: "", now: epoch.addingTimeInterval(10), duration: 5,
+                   connection: ConnectivityChange(device: pods, connected: true))
+    let other = state.show(title: "Audio output", message: "", now: epoch.addingTimeInterval(10), duration: 2,
+                           audioOutput: AudioOutputNotice(name: "Studio Display"))
+    state.expire(at: epoch.addingTimeInterval(15.1))
+    #expect(state.current?.id == other)
+}
+
+@Test func arrivingDeviceIsKnownBeforeItsConnectionIsAnnounced() {
+    var changes = ConnectivityChanges()
+    let pods = device("AirPods Pro")
+    _ = changes.observe([], at: epoch)
+    _ = changes.observe([pods], at: epoch.addingTimeInterval(0.5))
+    #expect(changes.arriving(pods.id))
+    _ = changes.observe([pods], at: epoch.addingTimeInterval(1.6))
+    #expect(!changes.arriving(pods.id))
+}
+
+@Test func compactNoticesKeepWhatTheyAnnounce() {
+    var state = NoticeState()
+    _ = state.show(title: "Muted", message: "", now: epoch, duration: 1.5, kind: .volume, active: true)
+    #expect(state.current?.compact == true && state.current?.active == true)
+    _ = state.show(title: "Volume", message: "", now: epoch, duration: 1.5, level: NoticeLevel(kind: .volume, value: 0.5))
+    #expect(state.current?.compact == false) // the level bar keeps its row
+    var files = NoticeState()
+    _ = files.show(title: "Download finished", message: "", now: epoch, duration: 3, kind: .transfer,
+                   url: URL(string: "https://example.invalid/file.zip"))
+    #expect(files.current?.compact == true && files.current?.url == nil) // only a file is shown in Finder
+}

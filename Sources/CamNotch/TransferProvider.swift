@@ -72,3 +72,12 @@ final class TransferProvider {
         progress.isIndeterminate || !progress.fractionCompleted.isFinite ? nil : min(1, max(0, progress.fractionCompleted))
     }
 }
+
+#if CAMNOTCH_QA
+extension TransferProvider {
+    /// QA builds only: one download part way, without a real one.
+    func qaShow(_ fraction: Double) {
+        transfers = [Transfer(id: UUID(), name: "CamNotch-0.2.0.dmg", kind: .download, url: nil, fraction: fraction)]
+    }
+}
+#endif

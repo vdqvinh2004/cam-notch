@@ -30,7 +30,7 @@ public struct NoticeLevel: Equatable, Sendable {
 
 public enum NoticeKind: Sendable {
     case general, volume, brightness, audioOutput, connectivity, calendar, battery
-    case power, lowPower, peripheralBattery, media, hourly, focus
+    case power, lowPower, peripheralBattery, media, hourly, focus, transfer
 
     fileprivate var priority: Int {
         switch self {
@@ -51,6 +51,25 @@ public struct Notice: Equatable, Sendable, Identifiable {
     public let level: NoticeLevel?
     public let connection: ConnectivityChange?
     public let audioOutput: AudioOutputNotice?
+    /// A battery level the compact wings show as a ring and a number.
+    public let percent: Int?
+    /// The state the notice announces, as it was then: power connected, Low Power Mode or Focus on, sound muted.
+    public let active: Bool?
+    /// The accessory a low-battery notice is about.
+    public let device: ConnectedPeripheral?
+    /// The finished file, shown in Finder when the notice is clicked.
+    public let url: URL?
+
+    /// Shown in the closed island's wings (a mark, then a ring or a word), like a Live Activity in its compact
+    /// presentation, rather than as a row below the island.
+    public var compact: Bool {
+        switch kind {
+        case .connectivity: connection != nil
+        case .volume: level == nil // a mute toggle with no level to draw
+        case .power, .lowPower, .peripheralBattery, .focus, .battery, .audioOutput, .hourly, .transfer: true
+        default: false
+        }
+    }
 }
 
 public struct NoticeState: Sendable {
@@ -96,7 +115,9 @@ public struct NoticeState: Sendable {
     @discardableResult
     public mutating func show(title: String, message: String, now: Date, duration: TimeInterval,
                               level: NoticeLevel? = nil, kind: NoticeKind = .general,
-                              connection: ConnectivityChange? = nil, audioOutput: AudioOutputNotice? = nil) -> UUID? {
+                              connection: ConnectivityChange? = nil, audioOutput: AudioOutputNotice? = nil,
+                              percent: Int? = nil, active: Bool? = nil, device: ConnectedPeripheral? = nil,
+                              url: URL? = nil) -> UUID? {
         let payloadCount = (level == nil ? 0 : 1) + (connection == nil ? 0 : 1) + (audioOutput == nil ? 0 : 1)
         guard !suppressed, now.timeIntervalSinceReferenceDate.isFinite,
               duration.isFinite, duration > 0, duration <= 60, payloadCount <= 1 else { return nil }
@@ -108,6 +129,10 @@ public struct NoticeState: Sendable {
         case nil: resolvedKind = connection != nil ? .connectivity : (audioOutput != nil ? .audioOutput : kind)
         }
         guard canPresent(resolvedKind) else { return nil }
+        // An output that is the device just connected: the connection's wings already say so.
+        if let output = audioOutput?.name, ([current] + pending.map(\.notice)).contains(where: {
+            $0?.connection?.connected == true && $0?.connection?.device.name == output
+        }) { return nil }
         let effectiveDuration: TimeInterval = {
             guard let preferences else { return duration }
             switch resolvedKind {
@@ -122,7 +147,13 @@ public struct NoticeState: Sendable {
         expire(at: now)
         let notice = Notice(id: UUID(), title: title, message: message,
                             deadline: now.addingTimeInterval(effectiveDuration), kind: resolvedKind, level: level,
-                            connection: connection, audioOutput: audioOutput)
+                            connection: connection, audioOutput: audioOutput,
+                            percent: percent.flatMap { (0...100).contains($0) ? $0 : nil }, active: active, device: device,
+                            url: url?.isFileURL == true ? url : nil)
+        if let connection, connection.connected {
+            pending.removeAll { $0.notice.audioOutput?.name == connection.device.name }
+            if current?.audioOutput?.name == connection.device.name { current = nil }
+        }
         let connectionWaiting = current?.kind == .connectivity || pending.contains { $0.notice.kind == .connectivity }
         pending.removeAll { $0.notice.kind == resolvedKind }
         if let current, current.kind != resolvedKind {
@@ -171,7 +202,8 @@ public struct NoticeState: Sendable {
             let notice = next.notice
             current = Notice(id: notice.id, title: notice.title, message: notice.message,
                              deadline: now.addingTimeInterval(duration), kind: notice.kind,
-                             level: notice.level, connection: notice.connection, audioOutput: notice.audioOutput)
+                             level: notice.level, connection: notice.connection, audioOutput: notice.audioOutput,
+                             percent: notice.percent, active: notice.active, device: notice.device, url: notice.url)
         } else { current = next.notice }
     }
 }

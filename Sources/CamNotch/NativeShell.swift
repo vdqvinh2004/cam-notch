@@ -64,22 +64,6 @@ final class PanelPresentation {
             case .files: "files"
             }
         }
-        /// The compact wings beside the camera, each sized on its own: the leading wing (a mark and a name: the app, the
-        /// track, the event, the file) has room for a short name and truncates a longer one; only the bubble is a mark alone; any other wing is its widest content (measured at the header's font, Vietnamese
-        /// included) with 12 pt on both sides, until the trailing side measures what it shows (`trailingMeasure`).
-        /// Every point also covers menu bar items beside the camera.
-        static func wings(_ live: Live?) -> (leading: CGFloat, trailing: CGFloat) {
-            switch live {
-            case .media?: (120, 41)       // the waveform, 17 pt
-            case .event?: (120, 85)       // "12 phút nữa", 61 pt
-            case .call?: (120, 65)        // "1:02:03", 41 pt
-            case .transfer?: (120, 55)    // "100%", 31 pt
-            case .recording?: (120, 65)   // "1:02:03", 41 pt
-            case .capture?: (120, 65)     // "1:02:03", 41 pt
-            case .files?: (120, 45)       // a three-digit count, 21 pt
-            case nil: (88, 88)
-            }
-        }
     }
     /// A paused track stays a live activity this long, so pausing does not pull the player from under the pointer.
     static let pausedGrace: TimeInterval = 5 * 60
@@ -135,17 +119,28 @@ final class PanelPresentation {
         guard model.preferences.dualActivities else { return nil }
         return lives(in: model).dropFirst().first
     }
-    /// The closed island's wings beside the camera. A second activity does not shrink the first, as it would on the
-    /// iPhone: on the Mac the first stays compact with its live data, and the second is only added as the bubble.
-    /// Each wing is its content as measured, 12 pt on both sides; until it is measured, the kind's widest case. The
-    /// leading wing stops at the kind's width, where a long name is cut with an ellipsis.
+    /// The most a wing may take: a third of the menu bar beside the camera, so a long name is cut short with an ellipsis
+    /// and most of the menu bar stays visible.
+    var wingRoom: CGFloat = .infinity
+    /// The closed island's wings beside the camera, by the island's rule: each fits what it shows, as measured, 12 pt on
+    /// both sides, with no size set per kind, up to `wingRoom`, past which the name is cut short. Until its content is
+    /// measured (the first frame) a wing is closed; an empty side stays closed. A second activity does not
+    /// shrink the first, as it would on the iPhone: it is added as the bubble. A compact notice takes the wings for its
+    /// duration, as the activity's own would.
     func wings(in model: AppModel) -> (leading: CGFloat, trailing: CGFloat) {
-        let live = live(in: model)
-        var wings = Live.wings(live)
-        guard let live else { return wings }
-        if let measure = leadingMeasure, measure.kind == live.kind { wings.leading = min(wings.leading, measure.width + 24) }
-        if let measure = trailingMeasure, measure.kind == live.kind { wings.trailing = measure.width > 0 ? measure.width + 24 : 0 }
-        return wings
+        guard let kind = wingKind(in: model) else { return (0, 0) }
+        func fit(_ measure: WingMeasure?) -> CGFloat {
+            guard let measure, measure.kind == kind, measure.width > 0 else { return 0 }
+            return min(wingRoom, measure.width + 24)
+        }
+        return (fit(leadingMeasure), fit(trailingMeasure))
+    }
+    /// The notice shown in the closed island's wings rather than as a row below it.
+    func compactNotice(in model: AppModel) -> Notice? { model.notices.current.flatMap { $0.compact ? $0 : nil } }
+    /// What the wings show, as their measures are keyed: a compact notice, else the activity while no notice shows.
+    func wingKind(in model: AppModel) -> String? {
+        if let notice = model.notices.current { return notice.compact ? notice.id.uuidString : nil }
+        return live(in: model)?.kind
     }
     /// The activities the Live page lists, hidden ones included (as `pages`).
     func liveRows(in model: AppModel) -> [Live] { candidates(in: model).filter { $0.tab == .live } }
@@ -172,7 +167,10 @@ final class PanelPresentation {
     /// A click or tap anywhere on the closed island, as on the Dynamic Island: the notice's or activity's page, the app of an
     /// activity without one, or the island itself when nothing is live.
     func activate(in model: AppModel) {
-        if model.notices.current != nil { if let tab = noticeTab(in: model) { expand(tab: tab) } }
+        if let notice = model.notices.current {
+            if let tab = noticeTab(in: model) { expand(tab: tab) }
+            else if let url = notice.url { NSWorkspace.shared.activateFileViewerSelecting([url]); feedback?() }
+        }
         else if let live = live(in: model) { open(live, in: model) }
         else { expand() }
     }
@@ -321,6 +319,8 @@ final class NotchPanelController {
         detached = !(measuredGap > 40 && measuredGap < 400)
         gap = detached ? 12 : measuredGap
         topHeight = max(32, screen.safeAreaInsets.top)
+        presentation.wingRoom = max(120, (min(screen.auxiliaryTopLeftArea?.width ?? .infinity, screen.auxiliaryTopRightArea?.width ?? .infinity,
+                                              (screen.frame.width - gap) / 2) / 3).rounded(.down))
         panel = NotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.title = "CamNotch — \(screen.localizedName)"
         panel.isOpaque = false
@@ -387,13 +387,15 @@ final class NotchPanelController {
             destination = seed
         } else {
             let expanded = presentation.showsWorkspace(in: model)
-            let noticeRow = notice && !expanded
+            let compactNotice = presentation.compactNotice(in: model) != nil
+            let noticeRow = notice && !compactNotice && !expanded
             // Over the bubble only the bubble grows: a growing island would push the bubble from under the pointer.
             let hover = ((presentation.pointerInside && !presentation.bubbleHovered) || cameraPeek) && !expanded
             let restingWidth = gap + presentation.restingExtra(in: model)
             let wings = presentation.wings(in: model)
-            shift.destination = !expanded && !noticeRow && live != nil ? (wings.trailing - wings.leading) / 2 : 0
-            let width = expanded ? expandedWidth : (noticeRow ? max(320, restingWidth) : (live == nil ? gap + 28 : restingWidth)) + (hover ? 18 : 0)
+            let winged = live != nil || compactNotice
+            shift.destination = !expanded && !noticeRow && winged ? (wings.trailing - wings.leading) / 2 : 0
+            let width = expanded ? expandedWidth : (noticeRow ? max(320, restingWidth) : (winged ? restingWidth : gap + 28)) + (hover ? 18 : 0)
             // The camera cutout covers the island's top `topHeight` points (safeAreaInsets.top, which follows the display's
             // scaled resolution); the progress line needs its own strip below it to stay visible.
             let progressStrip: CGFloat = !detached && presentation.showsTrackProgress(in: model) ? 4 : 0
@@ -710,7 +712,7 @@ struct NotchView: View {
     private func island(_ size: CGSize) -> some View {
         Group {
             let open = presentation.showsWorkspace(in: model)
-            let noticeHeight: CGFloat = model.notices.current == nil || open ? 0 : 64
+            let noticeHeight: CGFloat = model.notices.current == nil || presentation.compactNotice(in: model) != nil || open ? 0 : 64
             let bodyHeight = max(0, size.height - topHeight - noticeHeight)
             let workspaceHeight = presentation.workspaceHeight(for: model)
             let reveal = min(1, bodyHeight / workspaceHeight)
@@ -737,7 +739,7 @@ struct NotchView: View {
                         .accessibilityHidden(!open)
                         .allowsHitTesting(open)
                 }
-                if let notice = model.notices.current, !open {
+                if let notice = model.notices.current, !notice.compact, !open {
                     NoticeView(notice: notice, options: model.noticePreferences,
                                artwork: notice.kind == .media ? model.media.artworkImage : nil)
                         .frame(height: 64)
@@ -854,7 +856,20 @@ private struct CompactLeading: View {
     var body: some View {
         let live = model.notices.current == nil ? presentation.live(in: model) : nil
         let detailTab = model.notices.current == nil ? live?.tab : presentation.noticeTab(in: model)
-        if detailTab != nil || live != nil {
+        if let notice = presentation.compactNotice(in: model) {
+            // As an activity's name: the wing follows the untruncated width, measured on a hidden copy, up to its cap.
+            NoticeLeading(notice: notice, model: model)
+                .background {
+                    NoticeLeading(notice: notice, model: model).fixedSize().hidden().accessibilityHidden(true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                            let measure = PanelPresentation.WingMeasure(kind: notice.id.uuidString, width: width.rounded(.up))
+                            if presentation.leadingMeasure != measure { presentation.leadingMeasure = measure }
+                        }
+                }
+                .accessibilityActions {
+                    if let url = notice.url { Button(tr("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([url]) } }
+                }
+        } else if detailTab != nil || live != nil {
             Button {
                 presentation.activate(in: model)
             } label: {
@@ -894,7 +909,7 @@ private struct CompactTrailing: View {
                 switch live {
                 case .media:
                     // Paused, a pause mark: still bars read as a very quiet track. Same width, so the wing does not move.
-                    if model.media.snapshot.playing { PlayingIndicator() }
+                    if model.media.snapshot.playing { PlayingIndicator(tint: model.media.artworkTint) }
                     else {
                         Image(systemName: "pause.fill").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                             .frame(width: WaveformBars.size.width)
@@ -915,25 +930,24 @@ private struct CompactTrailing: View {
                         .foregroundStyle(model.capture.state.microphone.isEmpty ? Color.green : Color.orange)
                 case .transfer:
                     if let transfer = model.transfers.current {
-                        // The percentage, or the ring while the size is unknown: never both saying the same thing.
+                        // The level inside its ring, as a compact notice shows a battery; a quarter arc while the size is unknown.
                         Group {
-                            if let fraction = transfer.fraction {
-                                Text(fraction, format: .percent.precision(.fractionLength(0))).monospacedDigit().fixedSize()
-                                    .contentTransition(.numericText(value: fraction))
-                                    .animation(reduceMotion ? nil : .smooth, value: Int(fraction * 100))
-                            } else { TransferRing(fraction: nil, size: 16) }
+                            if let fraction = transfer.fraction { LevelRing(percent: LevelRing.percent(fraction), size: 22) }
+                            else { ProgressRing(fraction: nil, size: 22) }
                         }.foregroundStyle(.blue)
                     }
                 case nil:
                     EmptyView()
                 }
+            } else if let notice = presentation.compactNotice(in: model) {
+                NoticeTrailing(notice: notice, model: model)
             }
         }
         .fixedSize()
         // The wing follows what this side shows now ("0:04" is narrower than "1:02:03"), not its widest case.
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-            guard let live, model.notices.current == nil else { return }
-            let measure = PanelPresentation.WingMeasure(kind: live.kind, width: width.rounded(.up))
+            guard let kind = presentation.wingKind(in: model) else { return }
+            let measure = PanelPresentation.WingMeasure(kind: kind, width: width.rounded(.up))
             if presentation.trailingMeasure != measure { presentation.trailingMeasure = measure }
         }
     }
