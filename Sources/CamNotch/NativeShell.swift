@@ -723,16 +723,10 @@ struct NotchView: View {
             let top: CGFloat = detached ? bottom : 0
             let shape = UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
                                                bottomTrailingRadius: bottom, topTrailingRadius: top)
-            // Opening or closing on the playing track, the compact artwork moves to the player's artwork and back instead
-            // of fading out and in (HIG: animate elements to their new place). It follows the island's own spring.
-            let flight = min(1, max(0, (bodyHeight - 8) / max(1, workspaceHeight - 8))) // above the hover lift and progress strip
-            let playing: Bool = if case .media = presentation.live(in: model) { true } else { false }
-            let flies = playing && model.notices.current == nil
-                && presentation.page(in: model) == .media && flight > 0 && flight < 1
             VStack(spacing: 0) {
                 IslandHeader(presentation: presentation, model: model, gap: gap, reveal: reveal)
                     .frame(height: topHeight).opacity(entrance)
-                if open || bodyHeight > 64 || flies {
+                if open || bodyHeight > 64 {
                     IslandWorkspace(model: model, presentation: presentation)
                         .frame(width: expandedWidth, height: workspaceHeight)
                         .opacity(max(0, (reveal - 0.35) / 0.65))
@@ -748,19 +742,6 @@ struct NotchView: View {
                 }
             }
             .frame(width: size.width, height: size.height, alignment: .top)
-            .environment(\.artworkInFlight, flies)
-            .overlayPreferenceValue(ExpandedArtworkKey.self) { anchor in
-                if flies, let anchor {
-                    GeometryReader { proxy in
-                        let to = proxy[anchor]
-                        let from = CGRect(x: 12, y: (topHeight - 22) / 2, width: 22, height: 22) // the compact leading artwork
-                        let side = from.width + (to.width - from.width) * flight
-                        MediaArtwork(image: model.media.artworkImage, size: side, radius: IslandWorkspace.innerRadius)
-                            .position(x: from.midX + (to.midX - from.midX) * flight, y: from.midY + (to.midY - from.midY) * flight)
-                    }
-                    .allowsHitTesting(false)
-                }
-            }
             .background {
                 if model.preferences.translucent && !reduceTransparency {
                     Rectangle().fill(.ultraThinMaterial).overlay(Color.black.opacity(0.94))

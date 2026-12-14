@@ -219,20 +219,8 @@ private struct ActivityStatus<Action: View>: View {
 
 // MARK: - Media
 
-/// Where the player draws its artwork, so the island can move the compact artwork there while it opens.
-struct ExpandedArtworkKey: PreferenceKey {
-    static var defaultValue: Anchor<CGRect>? { nil }
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
-}
-
-extension EnvironmentValues {
-    /// The island is drawing the track's artwork between the compact wing and the player: both stay hidden meanwhile.
-    @Entry var artworkInFlight = false
-}
-
 struct MediaActivity: View {
     let provider: MediaProvider
-    @Environment(\.artworkInFlight) private var artworkInFlight
     var body: some View {
         if provider.status == .ready {
             let media = provider.snapshot
@@ -241,8 +229,6 @@ struct MediaActivity: View {
                 HStack(spacing: 12) {
                     Button { provider.openSource() } label: {
                         MediaArtwork(image: provider.artworkImage, size: 52, radius: IslandWorkspace.innerRadius).equatable()
-                            .opacity(artworkInFlight ? 0 : 1)
-                            .anchorPreference(key: ExpandedArtworkKey.self, value: .bounds) { $0 }
                     }
                         .buttonStyle(.plain).disabled(provider.sourceApp == nil)
                         .help(source ?? "").accessibilityLabel(source ?? tr("Artwork"))

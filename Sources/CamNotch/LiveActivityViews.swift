@@ -55,7 +55,6 @@ struct LiveLeading: View {
     let live: Live
     let model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.artworkInFlight) private var artworkInFlight
 
     /// One explicit stack, so the island can measure the same layout it shows. The compact island (Settings) shows the
     /// mark alone; the trailing wing keeps its live data either way.
@@ -73,7 +72,6 @@ struct LiveLeading: View {
         switch live {
         case .media:
             MediaArtwork(image: model.media.artworkImage, size: 22, radius: IslandWorkspace.innerRadius).equatable()
-                .opacity(artworkInFlight ? 0 : 1) // the island draws it on its way to the player
         case .event:
             if let event = model.liveEvent {
                 // Beside its title a dot is enough; alone, the calendar symbol says what it is.
