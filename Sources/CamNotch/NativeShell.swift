@@ -119,8 +119,8 @@ final class PanelPresentation {
         guard model.preferences.dualActivities else { return nil }
         return lives(in: model).dropFirst().first
     }
-    /// The most a wing may take: a third of the menu bar beside the camera, so a long name is cut short with an ellipsis
-    /// and most of the menu bar stays visible.
+    /// The most a wing may take: 160 points (a third of the menu bar beside the camera when that is less), so a long name
+    /// is cut short with an ellipsis and the island stays compact. A third of a 15-inch menu bar (250 points) read as too long.
     var wingRoom: CGFloat = .infinity
     /// The closed island's wings beside the camera, by the island's rule: each fits what it shows, as measured, 12 pt on
     /// both sides, with no size set per kind, up to `wingRoom`, past which the name is cut short. Until its content is
@@ -319,8 +319,8 @@ final class NotchPanelController {
         detached = !(measuredGap > 40 && measuredGap < 400)
         gap = detached ? 12 : measuredGap
         topHeight = max(32, screen.safeAreaInsets.top)
-        presentation.wingRoom = max(120, (min(screen.auxiliaryTopLeftArea?.width ?? .infinity, screen.auxiliaryTopRightArea?.width ?? .infinity,
-                                              (screen.frame.width - gap) / 2) / 3).rounded(.down))
+        presentation.wingRoom = min(160, max(120, (min(screen.auxiliaryTopLeftArea?.width ?? .infinity, screen.auxiliaryTopRightArea?.width ?? .infinity,
+                                                       (screen.frame.width - gap) / 2) / 3).rounded(.down)))
         panel = NotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.title = "CamNotch — \(screen.localizedName)"
         panel.isOpaque = false
