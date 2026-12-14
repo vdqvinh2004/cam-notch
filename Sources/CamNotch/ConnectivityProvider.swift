@@ -96,8 +96,19 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
         }
     }
 
-    /// Also called once for every device already connected when registering.
-    @objc private func bluetoothConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+    /// IOBluetooth calls these on the queue that saw the event: the main one for the devices already connected when
+    /// registering, CoreBluetooth's own for a later connection or disconnection. Running there failed the main actor's
+    /// isolation check and stopped the app (two crashes on 2026-12-14), so both hand the event to the main queue.
+    @objc nonisolated private func bluetoothConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        nonisolated(unsafe) let device = device // used only on the main queue from here
+        DispatchQueue.main.async { MainActor.assumeIsolated { self.connected(device) } }
+    }
+    @objc nonisolated private func bluetoothDisconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        nonisolated(unsafe) let note = note
+        DispatchQueue.main.async { MainActor.assumeIsolated { self.disconnected(note) } }
+    }
+    private func connected(_ device: IOBluetoothDevice) {
+        guard requested else { return } // monitoring stopped before this event arrived
         if let disconnect = device.register(forDisconnectNotification: self, selector: #selector(bluetoothDisconnected(_:device:))) {
             disconnectNotifications.append(disconnect)
         }
@@ -108,7 +119,7 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
             self?.refresh()
         }
     }
-    @objc private func bluetoothDisconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+    private func disconnected(_ note: IOBluetoothUserNotification) {
         note.unregister()
         disconnectNotifications.removeAll { $0 === note }
         refresh()
