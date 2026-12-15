@@ -1,4 +1,5 @@
 import AppKit
+import CamKit
 import CamNotchCore
 import CoreLocation
 import Foundation
@@ -95,7 +96,7 @@ final class WeatherProvider: NSObject, @preconcurrency CLLocationManagerDelegate
         switch location.authorizationStatus {
         case .notDetermined:
             // macOS shows the location prompt only for the active app; the notch panel never activates CamNotch.
-            (NSApp as LegacyActivation).activate(ignoringOtherApps: true)
+            CamMenus.bringToFront()
             location.requestWhenInUseAuthorization()
         case .authorizedAlways, .authorizedWhenInUse: location.requestLocation()
         case .denied, .restricted: fail(tr("Location access is unavailable. Check Privacy & Security settings."))

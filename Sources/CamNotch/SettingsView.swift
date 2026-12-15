@@ -1,6 +1,5 @@
 import AppKit
 import CamKit
-import ServiceManagement
 import SwiftUI
 import CamNotchCore
 import UserNotifications
@@ -84,7 +83,6 @@ private struct AttentionSection: View {
 struct GeneralSettings: View {
     @Bindable var model: AppModel
     @Bindable var shell: ShellState
-    @State private var loginStatus = SMAppService.mainApp.status
     @State private var displays = DisplayChoice.current()
 
     var body: some View {
@@ -129,24 +127,12 @@ struct GeneralSettings: View {
             } footer: {
                 Text(tr("Swipe down on the notch to open it, up to hide it, sideways to change tracks or activities. Haptics need a Force Touch trackpad."))
             }
-            CamAppSection(language: $shell.language,
-                          launchAtLogin: Binding(get: { loginStatus == .enabled }, set: setLogin),
-                          launchHelp: tr("Open CamNotch at login so the notch is ready after a restart")) {
-                if loginStatus == .requiresApproval {
-                    Text(tr("Allow CamNotch in System Settings › General › Login Items.")).font(.caption).foregroundStyle(.secondary)
-                }
-            }
+            CamAppSection(language: $shell.language, loginItem: shell.loginItem,
+                          launchHelp: tr("Open CamNotch at login so the notch is ready after a restart"))
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             displays = DisplayChoice.current()
         }
-    }
-
-    private func setLogin(_ on: Bool) {
-        do {
-            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch { model.error = error.localizedDescription }
-        loginStatus = SMAppService.mainApp.status
     }
 }
 

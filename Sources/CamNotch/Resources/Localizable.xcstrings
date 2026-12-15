@@ -172,16 +172,6 @@
         }
       }
     },
-    "About CamNotch" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giới thiệu CamNotch"
-          }
-        }
-      }
-    },
     "Accent" : {
       "localizations" : {
         "vi" : {
@@ -248,16 +238,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mọi màn hình"
-          }
-        }
-      }
-    },
-    "Allow CamNotch in System Settings › General › Login Items." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cho phép CamNotch trong Cài đặt hệ thống › Cài đặt chung › Mục đăng nhập."
           }
         }
       }
@@ -792,16 +772,6 @@
         }
       }
     },
-    "Check for Updates…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kiểm tra cập nhật…"
-          }
-        }
-      }
-    },
     "Choose Calendars" : {
       "localizations" : {
         "vi" : {
@@ -828,16 +798,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trời quang"
-          }
-        }
-      }
-    },
-    "Close Window" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đóng cửa sổ"
           }
         }
       }
@@ -962,16 +922,6 @@
         }
       }
     },
-    "Copy" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sao chép"
-          }
-        }
-      }
-    },
     "Copying" : {
       "localizations" : {
         "vi" : {
@@ -998,16 +948,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không chuyển được %@. Các mục này vẫn nằm trong khay."
-          }
-        }
-      }
-    },
-    "Cut" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cắt"
           }
         }
       }
@@ -1168,16 +1108,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thả tệp vào đây"
-          }
-        }
-      }
-    },
-    "Edit" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sửa"
           }
         }
       }
@@ -2422,16 +2352,6 @@
         }
       }
     },
-    "Paste" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dán"
-          }
-        }
-      }
-    },
     "Pause" : {
       "localizations" : {
         "vi" : {
@@ -2592,16 +2512,6 @@
         }
       }
     },
-    "Quit CamNotch" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thoát CamNotch"
-          }
-        }
-      }
-    },
     "R" : {
       "localizations" : {
         "vi" : {
@@ -2658,16 +2568,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang ghi"
-          }
-        }
-      }
-    },
-    "Redo" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Làm lại"
           }
         }
       }
@@ -2778,16 +2678,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trong suốt"
-          }
-        }
-      }
-    },
-    "Select All" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chọn tất cả"
           }
         }
       }
@@ -3282,16 +3172,6 @@
         }
       }
     },
-    "Undo" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoàn tác"
-          }
-        }
-      }
-    },
     "Unknown" : {
       "localizations" : {
         "vi" : {
@@ -3358,16 +3238,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sự kiện sắp tới chỉ được giữ trong bộ nhớ."
-          }
-        }
-      }
-    },
-    "Update to %@…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cập nhật lên %@…"
           }
         }
       }
@@ -3628,16 +3498,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widget"
-          }
-        }
-      }
-    },
-    "Window" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cửa sổ"
           }
         }
       }

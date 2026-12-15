@@ -7,7 +7,7 @@ let package = Package(
     platforms: [.macOS(.v15)],
     products: [.executable(name: "CamNotch", targets: ["CamNotch"])],
     // CamKit: the Cam Group's shared design components, language, About panel and GitHub release updates.
-    dependencies: [.package(url: "https://github.com/vdqvinh2004/cam-kit", exact: "0.5.0")],
+    dependencies: [.package(url: "https://github.com/vdqvinh2004/cam-kit", exact: "0.6.0")],
     targets: [
         .target(name: "CamNotchCore"),
         .target(name: "MediaBridge", publicHeadersPath: "include", cSettings: [.unsafeFlags(["-fobjc-arc"])]),
