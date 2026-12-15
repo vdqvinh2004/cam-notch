@@ -16,7 +16,7 @@ import SwiftUI
     }
     /// Launch at login as macOS reports it (Settings › General › App).
     let loginItem = CamLoginItem()
-    /// Copied from `updates` by the menu bar's subscription, so the Updates pane redraws (as in cam-face).
+    /// Copied from `updates` by the menu bar's subscription, so the Updates pane redraws (as in CamFace).
     var updateSnapshot: UpdateSnapshot?
     @ObservationIgnored private(set) lazy var updates: UpdateController = {
         let updates = UpdateController(identity: .camNotch)

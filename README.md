@@ -120,5 +120,5 @@ MIT, see [LICENSE](LICENSE). Security reports: [SECURITY.md](SECURITY.md).
 
 <div align="center"><sub>
 Part of the Cam apps: <a href="https://github.com/vdqvinh2004/cam-lid">CamLid</a> · <b>CamNotch</b> ·
-<a href="https://github.com/vdqvinh2004/cam-face">cam-face</a>, built on <a href="https://github.com/vdqvinh2004/cam-kit">CamKit</a>.
+<a href="https://github.com/vdqvinh2004/cam-face">CamFace</a>, built on <a href="https://github.com/vdqvinh2004/cam-kit">CamKit</a>.
 </sub></div>

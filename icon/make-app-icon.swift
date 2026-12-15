@@ -1,6 +1,6 @@
 // Draws the CamNotch app icon: the island as half an orange (cam) slice, hanging flat side up from the screen's dark top
 // edge with the camera in its centre, and one drop of juice falling. It shares the Cam Group look with CamLid and
-// cam-face: the same peel, leaf, cream tile in Light and night tile with stars in Dark (copied from cam-face's
+// CamFace: the same peel, leaf, cream tile in Light and night tile with stars in Dark (copied from CamFace's
 // icon/make-app-icon.swift). Writes AppIcon.icon, an Icon Composer icon; scripts/build-app.sh compiles it.
 // Usage: swift icon/make-app-icon.swift icon
 import AppKit
