@@ -80,6 +80,7 @@ codesign --force --sign "$identity" --options runtime --timestamp=none "$framewo
 codesign --force --sign "$identity" --options runtime --timestamp=none --identifier local.camnotch.app "$staged"
 codesign --verify --deep --strict "$staged"
 # The Cam Group rules the compiler cannot see (menu bar app, x.y.z version, CamKit resources, current SDK stamp).
+sh .build/checkouts/cam-kit/scripts/check-source.sh Sources
 sh .build/checkouts/cam-kit/scripts/check-app.sh "$staged"
 if [ -e "$app" ]; then mv "$app" "$stage/previous.app"; fi
 if ! mv "$staged" "$app"; then

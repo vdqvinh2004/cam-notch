@@ -71,6 +71,7 @@ verify() {
   [ "$(plist LSMinimumSystemVersion "$1")" = 15.0 ] || fail "minimum macOS"
   [ -f "$1/Contents/Resources/Assets.car" ] && [ -f "$1/Contents/Resources/AppIcon.icns" ] || fail "app icon missing"
   [ -f "$1/Contents/Resources/Licenses/mediaremote-adapter.txt" ] || fail "mediaremote-adapter licence missing"
+  sh .build/checkouts/cam-kit/scripts/check-source.sh Sources >/dev/null || fail "CamKit source check"
   sh .build/checkouts/cam-kit/scripts/check-app.sh "$1" >/dev/null || fail "CamKit bundle check"
   # A published binary must not name the builder's home folder.
   for binary in "$1/Contents/MacOS/CamNotch" "$1/Contents/Frameworks/MediaRemoteAdapter.framework/MediaRemoteAdapter"; do
