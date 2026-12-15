@@ -2,7 +2,8 @@
 
 A menu bar app that turns the MacBook notch into a Dynamic Island: what is playing, your next event, calls, screen
 recording, downloads and AirDrop, held files and system notices, in the native macOS style. Part of the Cam Group apps,
-with [CamKit](https://github.com/vdqvinh2004/cam-kit) for Settings, language and updates.
+with [CamLid](https://github.com/vdqvinh2004/cam-lid) and [cam-face](https://github.com/vdqvinh2004/cam-face), and uses
+[CamKit](https://github.com/vdqvinh2004/cam-kit) for Settings, language and updates.
 
 Requires macOS 15 or later on Apple silicon. Developed and checked on macOS 27.
 
@@ -51,3 +52,7 @@ for screenshots. The design rules are in [DESIGN.md](DESIGN.md) and [docs/](docs
 - [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) (BSD 3-Clause) for Now Playing; its licence
   ships in the app.
 - Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Security reports: [SECURITY.md](SECURITY.md).
