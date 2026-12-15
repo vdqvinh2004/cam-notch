@@ -104,7 +104,7 @@ import SwiftUI
     private func renderStatusItem() {
         guard let button = statusItem.button else { return }
         let update = availableUpdate
-        let label = "CamNotch" + (update.map { ", " + trf("update %@ available", $0) } ?? "")
+        let label = "CamNotch" + (update.map { ", " + CamMenus.updateNote($0) } ?? "")
         let image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: label)
         image?.isTemplate = true
         button.image = update != nil ? image.map(CamMenus.withUpdateDot) : image
@@ -112,7 +112,7 @@ import SwiftUI
         button.setAccessibilityLabel(label)
         _ = shell.language   // menus and Settings labels follow a language change
         statusItem.menu = statusMenu()   // left and right click both open it
-        NSApp.mainMenu = applicationMenu()
+        CamMenus.installMainMenu(appName: "CamNotch", actions: menuActions)
         settings?.refreshLabels()
     }
 
@@ -133,8 +133,6 @@ import SwiftUI
                             leading: [CamMenus.item(tr("Add Files…"), action: #selector(addFiles), target: self)])
     }
 
-    /// The menu bar shown while a CamNotch window is active: the app menu, Edit for text fields, and Window.
-    private func applicationMenu() -> NSMenu { CamMenus.mainMenu(appName: "CamNotch", actions: menuActions) }
 
     @objc private func openSettings() { showSettings(nil) }
     @objc private func addFiles() { CamMenus.bringToFront(); model.chooseFiles() }

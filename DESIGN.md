@@ -28,6 +28,9 @@ components:
     hitArea: "14pt x 18pt"
 ---
 
+Shared look and behaviour follow CamKit's [DESIGN.md](https://github.com/vdqvinh2004/cam-kit/blob/main/DESIGN.md), the
+standard for every Cam app (owner decision, 2026-12-15). This file adds the notch's own rules and never overrides it.
+
 # Design System: Cam Notch
 
 ## Overview
