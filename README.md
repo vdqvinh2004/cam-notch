@@ -26,17 +26,26 @@ one, and system notices, in the native macOS style.
 
 ## Features
 
-- **Live activities beside the camera.** The island shows the most important thing going on: a track with its
-  waveform, the next event with the minutes left, a call or screen recording with its timer, the app using the
-  microphone or camera, a download or AirDrop with its progress, files you hold.
-- **A bubble for the next one.** A second activity sits in a bubble beside the island, with **+N** when more are
-  running, so two activities stay in sight at once.
-- **Hover to open.** Hover or swipe down for full pages: Now Playing with controls, the live event with *Join* for
-  meetings, a Live page for calls, capture and transfers, the File Tray and weather.
-- **System notices** in the island: volume, brightness, audio output, Bluetooth devices and their batteries, Mac
-  battery, Focus.
-- **Lock Screen widgets** (optional): player, batteries, Focus, weather and the next event below the clock.
-- English and Tiếng Việt.
+An `NSPanel` at `.statusBar` level, sized to the notch from `NSScreen.auxiliaryTopLeftArea` and
+`auxiliaryTopRightArea`; on a Mac without a notch it draws a detached pill at the top centre. Hover, click or swipe
+down opens it. A second activity sits in a bubble beside the island, with **+N** for the rest.
+
+| Shows | Source | Permission |
+| --- | --- | --- |
+| Now Playing, with controls | MediaRemote through the bundled [mediaremote-adapter](ThirdParty/mediaremote-adapter), run by `/usr/bin/perl` (since macOS 15.4 only entitled processes may use MediaRemote) | none |
+| Mic and camera in use, calls | CoreAudio and CoreMediaIO `DeviceIsRunningSomewhere` listeners, as the menu bar privacy dots | none |
+| Screen recording | the system's screen-recording indicator, polled | none |
+| Next event, *Join* for meetings | EventKit | Calendars, full access (opt-in) |
+| Downloads, AirDrop | `Progress.addSubscriber(forFileURL:)` on Downloads; no file contents are read | none |
+| Bluetooth devices and batteries | IOBluetooth connect notifications; battery levels polled | Bluetooth (opt-in) |
+| Audio output, volume | CoreAudio default output device | none |
+| Brightness | private DisplayServices, confined to one file; unsupported displays are read-only | none |
+| Volume and brightness keys | opt-in `CGEventTap` that replaces the system HUD | Accessibility |
+| Focus | opt-in, read-only watch of `~/Library/DoNotDisturb/DB`; unreadable never means off | — |
+| Weather | CoreLocation, rounded to about 1 km, sent to Open-Meteo | Location (opt-in) |
+| Lock Screen widgets | a private SkyLight window space, resolved at run time; never over the login controls | none |
+
+Also: a File Tray that keeps file references, Mac battery notices, English and Tiếng Việt.
 
 <table>
   <tr>
