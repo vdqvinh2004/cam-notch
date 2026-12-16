@@ -19,6 +19,8 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
     @ObservationIgnored private var connectNotification: IOBluetoothUserNotification?
     @ObservationIgnored private var disconnectNotifications: [IOBluetoothUserNotification] = []
     @ObservationIgnored private var changes = ConnectivityChanges()
+    /// Connected devices already asked for their service records, so each connection is asked once.
+    @ObservationIgnored private var queried: Set<String> = []
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -143,7 +145,8 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
             status = tr("Bluetooth state or authorization is unavailable. No device state is assumed.")
             return
         }
-        // No inquiry, scan, connection, pairing or route selection. IDs/names remain memory-only.
+        // No inquiry, scan, connection, pairing or route selection; only a connected device missing its service records is
+        // asked for them. IDs/names remain memory-only.
         let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
         let connected = paired.prefix(64).compactMap { device -> ConnectedPeripheral? in
             guard device.isConnected(), let address = device.addressString else { return nil }
@@ -151,8 +154,10 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
             let battery = PeripheralBattery(values: raw.mapValues(\.intValue))
             return ConnectedPeripheral(id: address, name: device.name ?? tr("Bluetooth device"), battery: battery,
                                        appearance: PeripheralAppearance(majorClass: device.deviceClassMajor,
-                                                                        minorClass: device.deviceClassMinor))
+                                                                        minorClass: device.deviceClassMinor),
+                                       appleProductID: appleProductID(of: device, address: address))
         }
+        queried.formIntersection(connected.map(\.id)) // a reconnected device is asked again
         devices = Dictionary(connected.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest }).values
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         sampled?(devices)
@@ -160,13 +165,28 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
         if noticesEnabled && !events.isEmpty { changed?(events) }
     }
 
+    /// Apple's product ID from the Bluetooth Device ID record (SDP service 0x1200): vendor ID source 1 is the Bluetooth SIG
+    /// list, where Apple is 0x004C. A device connected without cached records is asked once; a later refresh reads them.
+    private func appleProductID(of device: IOBluetoothDevice, address: String) -> Int? {
+        let deviceID = IOBluetoothSDPUUID(uuid16: 0x1200)!
+        guard let record = (device.services as? [IOBluetoothSDPServiceRecord])?.first(where: { $0.hasService(from: [deviceID]) }) else {
+            if queried.insert(address).inserted { device.performSDPQuery(nil) }
+            return nil
+        }
+        func value(_ attribute: BluetoothSDPServiceAttributeID) -> Int? { record.getAttributeDataElement(attribute)?.getNumberValue()?.intValue }
+        guard value(0x0205) == 1, value(0x0201) == 0x004C else { return nil }
+        return value(0x0202)
+    }
+
+    /// The connected device behind a Core Audio output, if monitoring sees it.
+    func device(behind output: String) -> ConnectedPeripheral? { devices.first { $0.carries(outputUID: output) } }
+
     /// Whether a connection notice is still to come for this Bluetooth output: the device has just connected, or monitoring
     /// has not seen it yet (AirPods take the output a moment before IOBluetooth reports them connected).
     func announcesSoon(_ output: AudioOutput) -> Bool {
         guard output.bluetooth, requested, central?.state == .poweredOn, CBCentralManager.authorization == .allowedAlways else { return false }
         // CoreAudio's UID for a Bluetooth output starts with the device address; the name is the fallback.
-        let uid = output.uid.lowercased()
-        guard let device = devices.first(where: { uid.hasPrefix($0.id.lowercased()) || $0.name == output.name }) else { return true }
+        guard let device = device(behind: output.uid) ?? devices.first(where: { $0.name == output.name }) else { return true }
         return changes.arriving(device.id)
     }
 
@@ -179,6 +199,7 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
         central = nil
         devices = []
         changes.reset()
+        queried = []
         status = tr("Monitoring is off.")
         sampled?([])
     }

@@ -18,14 +18,14 @@ import CamNotchCore
     let initial = try #require(model.notices.current)
     model.handlePeripheralSample([low], at: time.addingTimeInterval(1))
     #expect(model.notices.current?.id == initial.id)
-    model.noticePreferences.peripheralThreshold = 15
+    model.noticePreferences.powerNotices = false
     #expect(model.notices.current == nil)
     model.handlePeripheralSample([low], at: time.addingTimeInterval(2))
     #expect(model.notices.current == nil)
-    model.noticePreferences.peripheralThreshold = 20
+    model.noticePreferences.powerNotices = true
     model.handlePeripheralSample([low], at: time.addingTimeInterval(3))
     #expect(model.notices.current?.kind == .peripheralBattery)
-    model.noticePreferences.peripheralLowBattery = false
+    model.noticePreferences.powerNotices = false
     #expect(model.notices.current == nil)
     model.notices.expire(at: time.addingTimeInterval(4))
     #expect(model.notices.current == nil)

@@ -30,19 +30,32 @@ struct NoticeLeading: View {
     /// The device's own picture where macOS has one: the output's, which for AirPods is the right model.
     private var iconURL: URL? {
         switch notice.kind {
-        case .audioOutput: return notice.audioOutput?.iconURL
+        case .audioOutput:
+            // A route that just switched may have no picture yet: read the live output's while it is the same device.
+            guard let shown = notice.audioOutput else { return nil }
+            if let url = shown.iconURL { return url }
+            guard let output = model.audio.state.output, output.uid == shown.uid, output.appearance != .mac else { return nil }
+            return output.iconURL
+        case .volume:
+            // Volume is the current output's: its own picture, as the output notice shows it.
+            guard let output = model.audio.state.output, output.appearance != .mac else { return nil }
+            return output.iconURL
         case .connectivity:
             guard let device = notice.connection?.device, notice.connection?.connected == true,
-                  let output = model.audio.state.output, output.name == device.name, output.appearance != .mac else { return nil }
+                  let output = model.audio.state.output, device.carries(outputUID: output.uid), output.appearance != .mac else { return nil }
             return output.iconURL
         default: return nil
         }
     }
     private var symbol: String {
         switch notice.kind {
-        case .connectivity: notice.connection?.device.symbol ?? "antenna.radiowaves.left.and.right"
-        case .audioOutput: notice.audioOutput?.appearance.symbol ?? "speaker.wave.2.fill"
-        case .volume: notice.active == true ? "speaker.slash.fill" : "speaker.wave.2.fill"
+        // The live device: its model may be read after the notice was made.
+        case .connectivity: notice.connection.map { change in
+            (model.connectivity.devices.first { $0.id == change.device.id } ?? change.device).symbol
+        } ?? "antenna.radiowaves.left.and.right"
+        case .audioOutput: notice.audioOutput.map { outputSymbol(uid: $0.uid, appearance: $0.appearance) } ?? "speaker.wave.2.fill"
+        case .volume: model.audio.state.output.map { outputSymbol(uid: $0.uid, appearance: $0.appearance) } ?? "speaker.wave.2.fill"
+        case .brightness: "sun.max.fill"
         case .power: notice.active == true ? "bolt.fill" : "bolt.slash.fill"
         case .lowPower, .battery: "battery.25percent"
         case .peripheralBattery: notice.device?.symbol ?? "headphones"
@@ -51,6 +64,10 @@ struct NoticeLeading: View {
         case .transfer: "arrow.down.circle.fill"
         default: "bell"
         }
+    }
+    /// A Bluetooth output draws its AirPods or Beats model, as its connection does; else the kind of output.
+    private func outputSymbol(uid: String?, appearance: AudioOutputAppearance) -> String {
+        uid.flatMap { model.connectivity.device(behind: $0)?.modelSymbol } ?? appearance.symbol
     }
     private var tint: Color {
         switch notice.kind {
@@ -69,10 +86,11 @@ struct NoticeLeading: View {
         guard !model.preferences.compactIsland else { return nil }
         switch notice.kind {
         case .connectivity: return notice.connection?.device.name
-        case .audioOutput: return model.noticePreferences.showOutputName ? notice.audioOutput?.name : nil
+        case .audioOutput: return notice.audioOutput?.name
         case .peripheralBattery: return notice.device?.name
         case .focus: return notice.active == true && !notice.message.isEmpty ? notice.message : tr("Focus")
         case .volume, .transfer: return notice.message.isEmpty ? nil : notice.message // the output; the file
+        case .brightness: return nil // the mark says it
         default: return notice.title
         }
     }
@@ -99,6 +117,7 @@ struct NoticeTrailing: View {
     private var percent: Int? {
         switch notice.kind {
         // Read live: the device reports its battery a few seconds after the connection is announced.
+        case .volume, .brightness: notice.level.flatMap { $0.muted ? nil : Int(($0.value * 100).rounded()) }
         case .connectivity: notice.connection.flatMap { change in
             change.connected ? (model.connectivity.devices.first { $0.id == change.device.id }?.battery ?? change.device.battery).lowest : nil
         }
@@ -128,7 +147,7 @@ struct NoticeTrailing: View {
     private var word: String? {
         switch notice.kind {
         case .focus: notice.active == true ? tr("On") : tr("Off")
-        case .volume: notice.active == true ? tr("Muted") : tr("Unmuted")
+        case .volume: (notice.active ?? notice.level?.muted) == true ? tr("Muted") : tr("Unmuted")
         case .audioOutput: output.muted == true ? tr("Muted") : nil
         case .hourly: notice.message
         default: nil
@@ -146,7 +165,7 @@ struct NoticeTrailing: View {
         switch notice.kind {
         case .battery: .red
         case .peripheralBattery: .orange
-        case .audioOutput: .white // a volume, not a battery
+        case .audioOutput, .volume, .brightness: .white // a level, not a battery
         case .lowPower where notice.active == true: .yellow
         case .power where model.battery.lowPower: .yellow
         default: percent <= 20 ? .red : .green

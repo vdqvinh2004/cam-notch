@@ -110,18 +110,19 @@ private let base = Date(timeIntervalSince1970: 70_000)
     #expect(denied == nil && allowed != nil)
 }
 
-@Test func noticePreferencesRoundTripValidateAndConfigureDurations() throws {
+@Test func noticePreferencesRoundTripAndValidate() throws {
     var preferences = NoticePreferences()
-    preferences.hudDuration = 3
-    preferences.peripheralThreshold = 99
+    preferences.powerNotices = false
     preferences.calendarLeadMinutes = -2
     let decoded = NoticePreferences.decode(try JSONEncoder().encode(preferences))
-    #expect(decoded.hudDuration == 3)
-    #expect(decoded.peripheralThreshold == 50)
+    #expect(!decoded.powerNotices)
     #expect(decoded.calendarLeadMinutes == 1)
     #expect(NoticePreferences.decode(Data("corrupt".utf8)) == NoticePreferences())
+    // Settings saved before the presentation options were removed keep what is still offered.
+    let older = NoticePreferences.decode(Data(#"{"hudDuration":3,"style":"glow","hourlyChime":true}"#.utf8))
+    #expect(older.hourlyChime && older.powerNotices)
     var notices = NoticeState()
-    notices.configure(decoded)
+    notices.configure(older)
     _ = notices.show(title: "Volume", message: "", now: base, duration: 1.5, kind: .volume)
-    #expect(notices.current?.deadline == base.addingTimeInterval(3))
+    #expect(notices.current?.deadline == base.addingTimeInterval(1.5)) // the fixed HUD time
 }

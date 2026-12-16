@@ -3,10 +3,10 @@ import Foundation
 /// What CamNotch shows on the lock screen. Everything is off until the person turns widgets on: anyone at the Mac can
 /// read the lock screen.
 public struct LockScreenPreferences: Codable, Equatable, Sendable {
-    public enum MediaStyle: String, CaseIterable, Codable, Sendable { case glass, clear }
-    public static let offsetRange = -200...200
-    public static let idleRange = 1...60
-    public static let keepAwakeRange = 1...120
+    /// Minutes a paused player stays on the lock screen.
+    public static let idleMinutes = 10
+    /// Minutes the display stays on after the Mac locks, when `keepAwake` is on.
+    public static let keepAwakeMinutes = 10
 
     public var widgets = false
     public var nowPlaying = true
@@ -15,19 +15,12 @@ public struct LockScreenPreferences: Codable, Equatable, Sendable {
     public var focus = false
     public var calendar = false
     public var weather = false
-    public var mediaStyle: MediaStyle = .glass
-    /// Minutes a paused player stays on the lock screen.
-    public var idleMinutes = 10
-    public var volumeControl = false
-    /// Points the widgets move down (negative: up) from their default place below the clock.
-    public var offset = 0
     /// Keeps the display on for `keepAwakeMinutes` after the Mac locks.
     public var keepAwake = false
-    public var keepAwakeMinutes = 10
 
     public init() {}
 
-    /// Settings saved by an earlier version lack newer keys, and stored numbers are clamped: keep what is valid.
+    /// Settings saved by an earlier version lack newer keys, or carry ones no longer offered: keep what is valid.
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let fallback = Self()
@@ -41,12 +34,7 @@ public struct LockScreenPreferences: Codable, Equatable, Sendable {
         focus = value(.focus, fallback.focus)
         calendar = value(.calendar, fallback.calendar)
         weather = value(.weather, fallback.weather)
-        mediaStyle = value(.mediaStyle, fallback.mediaStyle)
-        idleMinutes = value(.idleMinutes, fallback.idleMinutes).clamped(to: Self.idleRange)
-        volumeControl = value(.volumeControl, fallback.volumeControl)
-        offset = value(.offset, fallback.offset).clamped(to: Self.offsetRange)
         keepAwake = value(.keepAwake, fallback.keepAwake)
-        keepAwakeMinutes = value(.keepAwakeMinutes, fallback.keepAwakeMinutes).clamped(to: Self.keepAwakeRange)
     }
 
     public static func decode(_ data: Data?) -> Self {
@@ -59,10 +47,7 @@ public struct LockScreenPreferences: Codable, Equatable, Sendable {
         guard widgets, nowPlaying, hasTrack else { return false }
         if playing { return true }
         guard let pausedSince else { return false }
-        return now.timeIntervalSince(pausedSince) < Double(idleMinutes * 60)
+        return now.timeIntervalSince(pausedSince) < Double(Self.idleMinutes * 60)
     }
 }
 
-private extension Int {
-    func clamped(to range: ClosedRange<Int>) -> Int { Swift.min(range.upperBound, Swift.max(range.lowerBound, self)) }
-}

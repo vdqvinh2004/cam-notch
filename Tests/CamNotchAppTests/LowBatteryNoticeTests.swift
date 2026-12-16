@@ -12,7 +12,7 @@ import Testing
     let model = AppModel(defaults: defaults, trayFile: root.appendingPathComponent("tray.json"),
                          systemNotifier: { _, _ in deliveries += 1 })
     let now = Date(timeIntervalSince1970: 60_000)
-    #expect(model.preferences.lowBatteryThreshold == 20)
+    #expect(Preferences.lowBatteryThreshold == 20)
     model.applyBatterySnapshot(BatterySnapshot(percentage: 19), at: now)
     #expect(deliveries == 1)
     #expect(model.notices.current?.kind == .battery)
@@ -32,7 +32,7 @@ import Testing
     #expect(deliveries == 3)
 }
 
-@Test @MainActor func lowBatteryEnablingAndThresholdChangeReevaluateCurrentLevel() throws {
+@Test @MainActor func lowBatteryEnablingReevaluatesCurrentLevel() throws {
     let suite = "CamNotchTests.\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
@@ -44,11 +44,9 @@ import Testing
     model.applyBatterySnapshot(BatterySnapshot(percentage: 20), at: Date())
     #expect(deliveries == 0)
     model.preferences.batteryAlerts = false
-    model.preferences.lowBatteryThreshold = 15
     model.applyBatterySnapshot(BatterySnapshot(percentage: 19), at: Date())
-    model.preferences.batteryAlerts = true
     #expect(deliveries == 0)
-    model.preferences.lowBatteryThreshold = 20
+    model.preferences.batteryAlerts = true
     #expect(deliveries == 1)
     model.preferences.batteryAlerts = false
     model.preferences.batteryAlerts = true

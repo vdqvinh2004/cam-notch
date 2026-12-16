@@ -9,12 +9,11 @@ import UserNotifications
 /// its switch is in General, and its status and Refresh are on the island's own player page. The File Tray has no pane:
 /// files are dropped on the notch, or added with Add Files… in the menu bar menu or on the tray's page.
 enum SettingsPane: String, CaseIterable {
-    case general, notices, hud, devices, calendar, lockScreen, updates
+    case general, notices, devices, calendar, lockScreen, updates
     var title: String {
         switch self {
         case .general: tr("General")
         case .notices: tr("Notices")
-        case .hud: tr("HUD")
         case .devices: tr("Devices")
         case .calendar: tr("Calendar")
         case .lockScreen: tr("Lock Screen")
@@ -25,7 +24,6 @@ enum SettingsPane: String, CaseIterable {
         switch self {
         case .general: "gearshape"
         case .notices: "bell.badge"
-        case .hud: "speaker.wave.2"
         case .devices: "headphones"
         case .calendar: "calendar"
         case .lockScreen: "lock.display"
@@ -55,7 +53,6 @@ struct SettingsPaneView: View {
             switch pane {
             case .general: GeneralSettings(model: model, shell: shell)
             case .notices: NoticesSettings(model: model)
-            case .hud: HUDSettings(model: model)
             case .devices: CamSettingsPane { ConnectivitySettingsControls(provider: model.connectivity) }
             case .calendar: CalendarSettings(model: model)
             case .lockScreen: LockScreenSettings(model: model)
@@ -91,7 +88,6 @@ struct GeneralSettings: View {
             Section(tr("Notch")) {
                 Toggle(tr("Expand live activities on hover"), isOn: $model.preferences.expandOnHover)
                 Toggle(tr("Hide in full-screen apps"), isOn: $model.preferences.hideInFullScreen)
-                Toggle(tr("Translucent surface"), isOn: $model.preferences.translucent)
                 Picker(tr("Display"), selection: $model.preferences.displayMode) {
                     Text(tr("Main display")).tag("main")
                     Text(tr("All displays")).tag("all")
@@ -103,7 +99,6 @@ struct GeneralSettings: View {
                 }
             }
             Section {
-                Toggle(tr("Show two activities at once"), isOn: $model.preferences.dualActivities)
                 Toggle(isOn: $model.preferences.compactIsland) {
                     Text(tr("Compact island"))
                     Text(tr("Only the icon beside the camera; the time, count or progress stays on the right."))
@@ -121,7 +116,6 @@ struct GeneralSettings: View {
             }
             Section {
                 Toggle(tr("Swipe gestures"), isOn: $model.preferences.swipeGestures)
-                Toggle(tr("Haptic feedback"), isOn: $model.preferences.haptics)
             } header: {
                 Text(tr("Trackpad"))
             } footer: {
@@ -144,6 +138,7 @@ struct NoticesSettings: View {
         CamSettingsPane {
             AttentionSection(model: model)
             NoticeSettingsControls(model: model)
+            HUDSettingsControls(model: model)
             FocusSettingsControls(model: model)
             Section {
                 LabeledContent(tr("System notifications"), value: NotificationManager.label(for: status))
@@ -177,16 +172,15 @@ private struct WeatherStatusLabel: View {
     }
 }
 
-struct HUDSettings: View {
+/// Volume and brightness notices, in the Notices pane.
+struct HUDSettingsControls: View {
     @Bindable var model: AppModel
     var body: some View {
-        CamSettingsPane {
-            AttentionSection(model: model)
             Section {
                 Toggle(tr("Volume and output notices"), isOn: $model.soundNoticesEnabled)
                 Toggle(tr("Brightness notices"), isOn: $model.brightnessNoticesEnabled)
             } header: {
-                Text(tr("Notices"))
+                Text(tr("Volume and brightness"))
             } footer: {
                 Text(tr("CamNotch observes changes without intercepting keys. The macOS HUD keeps working alongside it."))
             }
@@ -205,7 +199,6 @@ struct HUDSettings: View {
             } footer: {
                 Text(tr("Needs Accessibility access. Turns off at every launch and on lock, sleep or any error. Hold Shift-Option for finer steps."))
             }
-        }
     }
 }
 
@@ -274,37 +267,13 @@ struct LockScreenSettings: View {
             } footer: {
                 Text(tr("Anyone at your Mac can see the lock screen, so turn on only what you are happy to show. A widget appears only while its source is on."))
             }
-            Section(tr("Now Playing")) {
-                Picker(tr("Style"), selection: $model.lockScreen.mediaStyle) {
-                    Text(tr("Glass")).tag(LockScreenPreferences.MediaStyle.glass)
-                    Text(tr("See-through")).tag(LockScreenPreferences.MediaStyle.clear)
-                }
-                .pickerStyle(.segmented)
-                Stepper(trf("Hide after pausing for %lld min", model.lockScreen.idleMinutes), value: $model.lockScreen.idleMinutes,
-                        in: LockScreenPreferences.idleRange)
-                Toggle(tr("Show volume control"), isOn: $model.lockScreen.volumeControl)
-                LabeledContent(tr("Position")) {
-                    HStack {
-                        Slider(value: Binding(get: { Double(model.lockScreen.offset) }, set: { model.lockScreen.offset = Int($0.rounded()) }),
-                               in: Double(LockScreenPreferences.offsetRange.lowerBound)...Double(LockScreenPreferences.offsetRange.upperBound),
-                               step: 10) { Text(tr("Position")) }
-                            .labelsHidden()
-                            .accessibilityValue(trf("%lld points", model.lockScreen.offset))
-                        Text(trf("%lld pt", model.lockScreen.offset)).monospacedDigit().frame(minWidth: 52, alignment: .trailing)
-                    }
-                }
-            }
-            .enabled(widgets && model.lockScreen.nowPlaying)
             Section {
                 Toggle(tr("Play a sound on lock and unlock"), isOn: $model.noticePreferences.lockSounds)
                 Toggle(tr("Keep the display on after locking"), isOn: $model.lockScreen.keepAwake)
-                Stepper(model.lockScreen.keepAwakeMinutes == 1 ? tr("For 1 minute") : trf("For %lld minutes", model.lockScreen.keepAwakeMinutes),
-                        value: $model.lockScreen.keepAwakeMinutes, in: LockScreenPreferences.keepAwakeRange)
-                    .enabled(model.lockScreen.keepAwake)
             } header: {
                 Text(tr("Lock and unlock"))
             } footer: {
-                Text(tr("CamNotch never locks or unlocks your Mac. Keeping the display on uses more battery; it ends when you unlock or after the time you set."))
+                Text(tr("CamNotch never locks or unlocks your Mac. Keeping the display on uses more battery; it ends when you unlock or after 10 minutes."))
             }
         }
     }

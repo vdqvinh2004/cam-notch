@@ -44,29 +44,54 @@ public struct ConnectedPeripheral: Equatable, Identifiable, Sendable {
     public let name: String
     public let battery: PeripheralBattery
     public let appearance: PeripheralAppearance
+    /// Apple's product ID from the device's Bluetooth Device ID record; nil for other makers or before it is read.
+    public let appleProductID: Int?
 
     public init(id: String, name: String, battery: PeripheralBattery = PeripheralBattery(),
-                appearance: PeripheralAppearance = .generic) {
+                appearance: PeripheralAppearance = .generic, appleProductID: Int? = nil) {
         self.id = id
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.name = trimmed.isEmpty ? "Bluetooth device" : String(trimmed.prefix(120))
         self.battery = battery
         self.appearance = appearance
+        self.appleProductID = appleProductID
     }
 
-    /// shortcut: AirPods are told by their name (Bluetooth reports no model), so a renamed pair shows the headphones symbol.
     public var symbol: String {
-        let name = name.lowercased()
-        if name.contains("airpods max") { return "airpodsmax" }
-        if name.contains("airpods pro") { return "airpodspro" }
-        if name.contains("airpods") { return "airpods" }
+        if let modelSymbol { return modelSymbol }
         switch appearance {
         case .headphones: return "headphones"
         case .keyboard: return "keyboard"
-        case .pointer: return name.contains("trackpad") ? "rectangle.and.hand.point.up.left" : "computermouse"
+        case .pointer: return "computermouse"
         case .generic: return "antenna.radiowaves.left.and.right"
         }
     }
+}
+
+extension ConnectedPeripheral {
+    /// The symbol of this Apple or Beats model, told by its Apple product ID rather than its (renamable) name.
+    public var modelSymbol: String? { appleProductID.flatMap { Self.appleModelSymbols[$0] } }
+
+    /// Whether this device is behind a Core Audio output: a Bluetooth output's UID starts with the device address.
+    public func carries(outputUID uid: String) -> Bool { uid.lowercased().hasPrefix(id.lowercased()) }
+
+    // shortcut: Apple publishes no product ID list; these IDs are the ones AirPods and Beats report (0x2013 and 0x2024
+    // checked on a Mac) and the Linux HID drivers list for Magic Mouse and Trackpad over Bluetooth. A model missing here
+    // (the first Magic Mouse and Trackpad report a USB vendor ID) shows its Bluetooth class symbol; add new models as they ship.
+    static let appleModelSymbols: [Int: String] = {
+        // airpods.gen4 arrived in macOS 15.2; earlier systems draw the closest earlier model.
+        let gen4 = if #available(macOS 15.2, *) { "airpods.gen4" } else { "airpods.gen3" }
+        return [
+            0x2002: "airpods", 0x200F: "airpods", 0x2013: "airpods.gen3", 0x2019: gen4, 0x201B: gen4,
+            0x200E: "airpodspro", 0x2014: "airpodspro", 0x2024: "airpodspro",
+            0x200A: "airpodsmax", 0x201F: "airpodsmax",
+            0x2003: "beats.powerbeats3", 0x200B: "beats.powerbeats.pro", 0x2012: "beats.fitpro",
+            0x2011: "beats.studiobuds", 0x2016: "beats.studiobuds.plus", 0x2005: "beats.earphones", 0x2010: "beats.earphones",
+            0x2006: "beats.headphones", 0x2009: "beats.headphones", 0x200C: "beats.headphones", 0x2017: "beats.headphones",
+            0x0269: "magicmouse", 0x0323: "magicmouse",
+            0x0265: "rectangle.and.hand.point.up.left", 0x0324: "rectangle.and.hand.point.up.left",
+        ]
+    }()
 }
 
 public struct ConnectivityChange: Equatable, Sendable {

@@ -71,26 +71,6 @@
         }
       }
     },
-    "%lld points" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld điểm"
-          }
-        }
-      }
-    },
-    "%lld pt" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld pt"
-          }
-        }
-      }
-    },
     "%lld references" : {
       "localizations" : {
         "vi" : {
@@ -172,16 +152,6 @@
         }
       }
     },
-    "Accent" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Màu nhấn"
-          }
-        }
-      }
-    },
     "Accessibility permission is required. Grant it in System Settings, then explicitly enable again." : {
       "localizations" : {
         "vi" : {
@@ -242,16 +212,6 @@
         }
       }
     },
-    "Allow while Focus is active or unknown" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cho phép khi Tập trung đang bật hoặc không rõ"
-          }
-        }
-      }
-    },
     "An app" : {
       "localizations" : {
         "vi" : {
@@ -278,16 +238,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Weather"
-          }
-        }
-      }
-    },
-    "Applies only while Focus observation is on. An unknown Focus state counts as on." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chỉ áp dụng khi đang theo dõi Tập trung. Khi không rõ trạng thái, Tập trung được coi là đang bật."
           }
         }
       }
@@ -408,16 +358,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã kết nối Bluetooth"
-          }
-        }
-      }
-    },
-    "Bluetooth connections" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kết nối Bluetooth"
           }
         }
       }
@@ -592,16 +532,6 @@
         }
       }
     },
-    "Calendar event ended" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sự kiện đã kết thúc"
-          }
-        }
-      }
-    },
     "Calendar event soon" : {
       "localizations" : {
         "vi" : {
@@ -692,12 +622,12 @@
         }
       }
     },
-    "CamNotch never locks or unlocks your Mac. Keeping the display on uses more battery; it ends when you unlock or after the time you set." : {
+    "CamNotch never locks or unlocks your Mac. Keeping the display on uses more battery; it ends when you unlock or after 10 minutes." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CamNotch không bao giờ khoá hay mở khoá máy Mac. Giữ màn hình sáng sẽ tốn pin hơn; chế độ này kết thúc khi bạn mở khoá hoặc hết thời gian đã đặt."
+            "value" : "CamNotch không bao giờ khoá hay mở khoá máy Mac. Giữ màn hình sáng sẽ tốn pin hơn; chế độ này kết thúc khi bạn mở khoá hoặc sau 10 phút."
           }
         }
       }
@@ -952,16 +882,6 @@
         }
       }
     },
-    "Decibel (volume)" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decibel (âm lượng)"
-          }
-        }
-      }
-    },
     "Device" : {
       "localizations" : {
         "vi" : {
@@ -1162,16 +1082,6 @@
         }
       }
     },
-    "Fast" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nhanh"
-          }
-        }
-      }
-    },
     "Feels like %@" : {
       "localizations" : {
         "vi" : {
@@ -1312,26 +1222,6 @@
         }
       }
     },
-    "For %lld minutes" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trong %lld phút"
-          }
-        }
-      }
-    },
-    "For 1 minute" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trong 1 phút"
-          }
-        }
-      }
-    },
     "Freezing Drizzle" : {
       "localizations" : {
         "vi" : {
@@ -1362,42 +1252,12 @@
         }
       }
     },
-    "Glass" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kính mờ"
-          }
-        }
-      }
-    },
-    "Glow" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phát sáng"
-          }
-        }
-      }
-    },
     "H:%@ L:%@" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "C:%@ T:%@"
-          }
-        }
-      }
-    },
-    "HUD" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HUD"
           }
         }
       }
@@ -1462,16 +1322,6 @@
         }
       }
     },
-    "Haptic feedback" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phản hồi xúc giác"
-          }
-        }
-      }
-    },
     "Heavy Rain" : {
       "localizations" : {
         "vi" : {
@@ -1488,16 +1338,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ẩn hoạt động"
-          }
-        }
-      }
-    },
-    "Hide after pausing for %lld min" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ẩn sau khi tạm dừng %lld phút"
           }
         }
       }
@@ -1528,16 +1368,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chuông báo giờ"
-          }
-        }
-      }
-    },
-    "Instant" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tức thì"
           }
         }
       }
@@ -1598,26 +1428,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trái"
-          }
-        }
-      }
-    },
-    "Level animation" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiệu ứng mức"
-          }
-        }
-      }
-    },
-    "Level style" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kiểu hiển thị mức"
           }
         }
       }
@@ -1742,16 +1552,6 @@
         }
       }
     },
-    "Low Power Mode changes" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thay đổi Chế độ nguồn điện thấp"
-          }
-        }
-      }
-    },
     "Low Power Mode off" : {
       "localizations" : {
         "vi" : {
@@ -1818,16 +1618,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cảnh báo pin yếu cũng có thể hiện dưới dạng thông báo hệ thống. Thông báo sự kiện lịch là mục riêng và tắt cho tới khi bạn bật."
-          }
-        }
-      }
-    },
-    "Mac and peripheral battery" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pin Mac và thiết bị ngoại vi"
           }
         }
       }
@@ -2092,16 +1882,6 @@
         }
       }
     },
-    "Notice sounds" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Âm thanh thông báo"
-          }
-        }
-      }
-    },
     "Notices" : {
       "localizations" : {
         "vi" : {
@@ -2322,16 +2102,6 @@
         }
       }
     },
-    "Other notices duration" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thời gian các thông báo khác"
-          }
-        }
-      }
-    },
     "Output changed during adjustment. Some channels may have changed; check the previous output's balance." : {
       "localizations" : {
         "vi" : {
@@ -2368,36 +2138,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã tạm dừng"
-          }
-        }
-      }
-    },
-    "Peripheral low-battery warnings" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cảnh báo pin yếu cho thiết bị ngoại vi"
-          }
-        }
-      }
-    },
-    "Peripheral readings may be cached. Unknown channels never mean 0%. Bluetooth access and device batteries are in Devices." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Số đo thiết bị ngoại vi có thể đã cũ. Kênh không rõ không có nghĩa là 0%. Quyền Bluetooth và pin thiết bị nằm ở mục Thiết bị."
-          }
-        }
-      }
-    },
-    "Peripheral threshold: %lld%%" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ngưỡng thiết bị ngoại vi: %lld%%"
           }
         }
       }
@@ -2442,12 +2182,12 @@
         }
       }
     },
-    "Position" : {
+    "Power and accessory battery notices" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vị trí"
+            "value" : "Thông báo nguồn điện và pin phụ kiện"
           }
         }
       }
@@ -2458,26 +2198,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã cắm sạc"
-          }
-        }
-      }
-    },
-    "Power connected / battery power" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cắm sạc / dùng pin"
-          }
-        }
-      }
-    },
-    "Presentation" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trình bày"
           }
         }
       }
@@ -2542,12 +2262,12 @@
         }
       }
     },
-    "Reads the Mac's local Focus files only when you ask, and keeps mode names in memory. Changes nothing and asks for no extra access. Off at every launch." : {
+    "Reads the Mac's local Focus files only when you ask, and keeps mode names in memory. Changes nothing and asks for no extra access. Off at every launch. While a Focus is on, only battery, power, connection, volume and brightness notices show." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chỉ đọc các tệp Tập trung trên máy khi bạn yêu cầu, tên chế độ chỉ nằm trong bộ nhớ. Không thay đổi gì và không xin thêm quyền. Tắt mỗi lần khởi động."
+            "value" : "Chỉ đọc các tệp Tập trung trên máy khi bạn yêu cầu, tên chế độ chỉ nằm trong bộ nhớ. Không thay đổi gì và không xin thêm quyền. Tắt mỗi lần khởi động. Khi đang Tập trung, chỉ hiện thông báo pin, nguồn điện, kết nối, âm lượng và độ sáng."
           }
         }
       }
@@ -2672,16 +2392,6 @@
         }
       }
     },
-    "See-through" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trong suốt"
-          }
-        }
-      }
-    },
     "Selected calendar events: %lld." : {
       "localizations" : {
         "vi" : {
@@ -2722,62 +2432,12 @@
         }
       }
     },
-    "Show audio-output name" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiện tên đầu ra âm thanh"
-          }
-        }
-      }
-    },
     "Show in Finder" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiện trong Finder"
-          }
-        }
-      }
-    },
-    "Show level percentage" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiện phần trăm"
-          }
-        }
-      }
-    },
-    "Show level symbol" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiện biểu tượng mức"
-          }
-        }
-      }
-    },
-    "Show two activities at once" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiện hai hoạt động cùng lúc"
-          }
-        }
-      }
-    },
-    "Show volume control" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiện điều khiển âm lượng"
           }
         }
       }
@@ -2808,16 +2468,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang hiện dự báo gần nhất"
-          }
-        }
-      }
-    },
-    "Smooth" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mượt"
           }
         }
       }
@@ -2878,16 +2528,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dừng theo dõi"
-          }
-        }
-      }
-    },
-    "Style" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kiểu"
           }
         }
       }
@@ -3082,16 +2722,6 @@
         }
       }
     },
-    "Track changes" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đổi bài"
-          }
-        }
-      }
-    },
     "Track position" : {
       "localizations" : {
         "vi" : {
@@ -3118,16 +2748,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Truyền tệp"
-          }
-        }
-      }
-    },
-    "Translucent surface" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bề mặt trong mờ"
           }
         }
       }
@@ -3282,22 +2902,12 @@
         }
       }
     },
-    "Volume / brightness duration" : {
+    "Volume and brightness" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thời lượng âm lượng / độ sáng"
-          }
-        }
-      }
-    },
-    "Volume and audio output" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Âm lượng và đầu ra âm thanh"
+            "value" : "Âm lượng và độ sáng"
           }
         }
       }
@@ -3332,12 +2942,12 @@
         }
       }
     },
-    "Warn below %lld%%" : {
+    "Warnings come below 20%. Power notices cover charging, Low Power Mode, a full battery and low accessory batteries. Accessory levels may be out of date; an unknown level never means 0%." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cảnh báo dưới %lld%%"
+            "value" : "Cảnh báo khi pin dưới 20%. Thông báo nguồn điện gồm cắm sạc, Chế độ nguồn điện thấp, pin đầy và pin phụ kiện yếu. Mức pin phụ kiện có thể chưa cập nhật; mức không rõ không bao giờ được coi là 0%."
           }
         }
       }
@@ -3482,16 +3092,6 @@
         }
       }
     },
-    "White" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trắng"
-          }
-        }
-      }
-    },
     "Widgets" : {
       "localizations" : {
         "vi" : {
@@ -3518,26 +3118,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "một ứng dụng"
-          }
-        }
-      }
-    },
-    "dB" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dB"
-          }
-        }
-      }
-    },
-    "dB —" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dB —"
           }
         }
       }

@@ -9,12 +9,9 @@ import Testing
     #expect(NoticeLevel(kind: .brightness, value: 0.5, decibels: -35)?.decibels == nil)
 }
 
-@Test func invalidConfiguredDurationCannotPublishNotice() {
-    var preferences = NoticePreferences()
-    preferences.hudDuration = .nan
+@Test func invalidDurationCannotPublishNotice() {
     var notices = NoticeState()
-    notices.configure(preferences)
-    let invalid = notices.show(title: "Volume", message: "", now: Date(), duration: 1.5, kind: .volume)
+    let invalid = notices.show(title: "Volume", message: "", now: Date(), duration: .nan, kind: .volume)
     #expect(invalid == nil)
     #expect(notices.current == nil)
 }
@@ -29,8 +26,8 @@ import Testing
     notices.setFocusRestricted(false)
     notices.expire(at: now.addingTimeInterval(1))
     #expect(notices.current == nil)
-    var settings = NoticePreferences(); settings.focusBattery = false
-    notices.configure(settings); notices.setFocusRestricted(true)
+    notices.setFocusRestricted(true)
     let battery = notices.show(title: "Low battery", message: "", now: now, duration: 8, kind: .battery)
-    #expect(battery == nil)
+    let track = notices.show(title: "Track", message: "Private", now: now, duration: 3, kind: .media)
+    #expect(battery != nil && track == nil) // batteries need attention; tracks wait
 }

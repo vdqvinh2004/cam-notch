@@ -71,7 +71,8 @@ private let headphones = ConnectedPeripheral(id: "fixture-headphones", name: "Te
     #expect(PeripheralAppearance(majorClass: 5, minorClass: 0x20) == .pointer)
     #expect(PeripheralAppearance(majorClass: 5, minorClass: 0x30) == .keyboard)
     #expect(ConnectedPeripheral(id: "k", name: "Magic Keyboard", appearance: .keyboard).symbol == "keyboard")
-    #expect(ConnectedPeripheral(id: "t", name: "Magic Trackpad", appearance: .pointer).symbol == "rectangle.and.hand.point.up.left")
+    #expect(ConnectedPeripheral(id: "t", name: "Desk pad", appearance: .pointer, appleProductID: 0x0265).symbol == "rectangle.and.hand.point.up.left")
+    #expect(ConnectedPeripheral(id: "p", name: "Magic Trackpad", appearance: .pointer).symbol == "computermouse")
     #expect(ConnectedPeripheral(id: "m", name: "MX Master 3S", appearance: .pointer).symbol == "computermouse")
     #expect(ConnectedPeripheral(id: "fixture", name: "AirPods").appearance == .generic)
 }
@@ -121,9 +122,11 @@ private final class WrongBatterySignature: NSObject {
     #expect(PeripheralBattery(values: ["left": 80, "right": 40, "case": 10]).lowest == 40)
     #expect(PeripheralBattery(values: ["single": 70, "case": 10]).lowest == 70)
     #expect(PeripheralBattery(values: ["case": 0]).lowest == nil)
-    #expect(ConnectedPeripheral(id: "a", name: "Test’s AirPods Pro").symbol == "airpodspro")
-    #expect(ConnectedPeripheral(id: "b", name: "AirPods Max").symbol == "airpodsmax")
-    #expect(ConnectedPeripheral(id: "c", name: "Speaker", appearance: .headphones).symbol == "headphones")
+    // The model comes from Apple's product ID, not the name: a renamed pair keeps its symbol, a namesake does not borrow it.
+    #expect(ConnectedPeripheral(id: "a", name: "Desk buds", appearance: .headphones, appleProductID: 0x2024).symbol == "airpodspro")
+    #expect(ConnectedPeripheral(id: "b", name: "Fixture", appearance: .headphones, appleProductID: 0x2013).symbol == "airpods.gen3")
+    #expect(ConnectedPeripheral(id: "c", name: "AirPods Max", appearance: .headphones).symbol == "headphones")
+    #expect(ConnectedPeripheral(id: "d", name: "Fixture", appearance: .headphones, appleProductID: 0x7FFF).symbol == "headphones")
 }
 
 @Test func batteryAndConnectionNoticesTakeTheCompactWings() {

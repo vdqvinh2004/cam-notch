@@ -54,3 +54,7 @@ Primary public references:
 - https://developer.apple.com/documentation/iobluetooth/iobluetoothdevice
 - https://developer.apple.com/documentation/corebluetooth/cbmanager/authorization
 - Installed SDK `IOBluetooth.framework/Headers/objc/IOBluetoothDevice.h` documents machine-wide pairing records and connection notification semantics. Local class metadata inspection did not enumerate devices or invoke battery getters.
+
+## Model from the Device ID record
+
+AirPods, Beats, Magic Mouse and Magic Trackpad models are told by the public Bluetooth Device ID record (SDP service `0x1200`), read through `IOBluetoothDevice.services`: vendor ID source `1` (Bluetooth SIG) with vendor `0x004C` (Apple) yields `ConnectedPeripheral.appleProductID`. A connected device with no cached records gets one `performSDPQuery`; the next refresh reads them. Names are never parsed for a model, so a renamed pair keeps its symbol. Apple publishes no product ID list: the table in `Connectivity.swift` (`0x2013` and `0x2024` checked on a Mac) is extended as models ship, and an unknown ID falls back to the Bluetooth class symbol. Audio outputs find their device by the address that starts a Bluetooth output's Core Audio UID, then draw the same model symbol; the Core Audio icon still comes first. The notice queue ties an output to its connection the same way, so a renamed pair is not announced twice and a namesake is not swallowed.

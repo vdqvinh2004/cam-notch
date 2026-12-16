@@ -39,6 +39,11 @@ final class PanelPresentation {
     /// How far the island's centre sits from the camera's, animated by the controller with the silhouette: negative while
     /// only the leading wing is open.
     var islandShift: CGFloat = 0
+    /// How far the window's centre sits from the camera's (less the bubble's room), set with the window frame: at rest the
+    /// window follows the shifted island, so its clear part does not cover the menu bar icons beside it.
+    var windowShift: CGFloat = 0
+    /// A full-screen app fills this display; with Hide in full-screen apps on, the island stays away.
+    var fullScreen = false
     /// The system appearance, not the island's own dark scheme: the key line is drawn only in Dark Mode, as on the Dynamic Island.
     var darkAppearance = false
     enum Live: Equatable {
@@ -116,7 +121,6 @@ final class PanelPresentation {
     }
     /// The second activity, shown as a bubble beside the island when the owner allows two at once.
     func secondary(in model: AppModel) -> Live? {
-        guard model.preferences.dualActivities else { return nil }
         return lives(in: model).dropFirst().first
     }
     /// The most a wing may take: 160 points (a third of the menu bar beside the camera when that is less), so a long name
@@ -139,7 +143,7 @@ final class PanelPresentation {
     func compactNotice(in model: AppModel) -> Notice? { model.notices.current.flatMap { $0.compact ? $0 : nil } }
     /// What the wings show, as their measures are keyed: a compact notice, else the activity while no notice shows.
     func wingKind(in model: AppModel) -> String? {
-        if let notice = model.notices.current { return notice.compact ? notice.id.uuidString : nil }
+        if let notice = model.notices.current { return notice.compact ? notice.wingKey : nil }
         return live(in: model)?.kind
     }
     /// The activities the Live page lists, hidden ones included (as `pages`).
@@ -300,8 +304,10 @@ final class NotchPanelController {
     private var windowExtra: CGFloat = 0
     /// The island's centre less the camera's: sprung with the size, so the closing wing slides instead of jumping.
     private var shift: (position: CGFloat, destination: CGFloat, velocity: CGFloat) = (0, 0, 0)
-    /// Room the window keeps on both sides for the shifted island.
+    /// Room the window keeps on both sides for the shifted island while it moves; zero at rest.
     private var windowLean: CGFloat = 0
+    /// The shift the window is centred on: the island's at rest, zero while it moves.
+    private var windowOffset: CGFloat = 0
     private var velocity = CGVector.zero
     private var lastFrameTime: CFTimeInterval = 0
     private var closing = false
@@ -317,6 +323,9 @@ final class NotchPanelController {
     private var swipe = SwipeRecognizer()
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
     private var appearanceObservation: NSKeyValueObservation?
+    private var spaceObservers: [NSObjectProtocol] = []
+    /// Notices suspended (screen sharing, sleep) or a full-screen app the owner keeps the island away from.
+    private var away: Bool { model.noticesSuspended || (model.preferences.hideInFullScreen && presentation.fullScreen) }
     private var expandedWidth: CGFloat { min(screen.frame.width, max(520, gap + 150)) }
 
     init(screen: NSScreen, model: AppModel) {
@@ -357,7 +366,39 @@ final class NotchPanelController {
             MainActor.assumeIsolated { self?.presentation.darkAppearance = dark }
         }
         watchPointer()
+        watchFullScreen()
         observeVisibility()
+    }
+
+    // A Space or app switch is when a full-screen window comes or goes; check again once its animation has ended.
+    private func watchFullScreen() {
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
+            spaceObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.checkFullScreen()
+                    Task { @MainActor [weak self] in
+                        try? await Task.sleep(for: .milliseconds(800))
+                        self?.checkFullScreen()
+                    }
+                }
+            })
+        }
+        checkFullScreen()
+    }
+    private func checkFullScreen() {
+        guard !stopped else { return }
+        let main = NSScreen.screens.first?.frame.height ?? screen.frame.height
+        let display = CGRect(x: screen.frame.minX, y: main - screen.frame.maxY, width: screen.frame.width, height: screen.frame.height)
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        let windows = list.compactMap { info -> FullScreenDetection.Window? in
+            guard let bounds = (info[kCGWindowBounds as String] as? NSDictionary).flatMap({ CGRect(dictionaryRepresentation: $0) }),
+                  let layer = info[kCGWindowLayer as String] as? Int, let pid = info[kCGWindowOwnerPID as String] as? Int32 else { return nil }
+            return FullScreenDetection.Window(layer: layer, ownerPID: pid, bounds: bounds)
+        }
+        let full = FullScreenDetection.fills(display, windows: windows, ownPID: ProcessInfo.processInfo.processIdentifier,
+                                             menuBarLayer: Int(CGWindowLevelForKey(.mainMenuWindow)), housing: topHeight)
+        if presentation.fullScreen != full { presentation.fullScreen = full }
     }
 
     // A hidden NSHostingView is not responsible for waking its own window.
@@ -379,10 +420,10 @@ final class NotchPanelController {
         if panel.collectionBehavior != behavior { panel.collectionBehavior = behavior; cameraSentinel?.collectionBehavior = behavior }
         let live = presentation.live(in: model)
         let notice = model.notices.current != nil
-        let cameraEnabled = !detached && model.preferences.expandOnHover && !model.noticesSuspended
+        let cameraEnabled = !detached && model.preferences.expandOnHover && !away
         let resting = !notice && live == nil && !presentation.pinned
         let cameraPeek = cameraEnabled && resting && cameraHovered
-        let visible = !model.noticesSuspended && (notice || live != nil || cameraPeek || (presentation.expanded && presentation.pinned))
+        let visible = !away && (notice || live != nil || cameraPeek || (presentation.expanded && presentation.pinned))
         let seed = CGSize(width: min(screen.frame.width, detached ? 32 : gap), height: min(screen.frame.height, detached ? 12 : topHeight))
         closing = !visible
         panel.ignoresMouseEvents = closing
@@ -414,8 +455,8 @@ final class NotchPanelController {
         let bubble = !closing && !presentation.expanded && !notice && presentation.secondary(in: model) != nil
         let extra = bubble ? NotchView.bubbleDiameter(topHeight) + 6 : 0
         // The window grows at once to hold a shifted island and shrinks only when the motion settles.
-        let lean = max(abs(shift.position), abs(shift.destination))
-        if extra != windowExtra || lean > windowLean { windowExtra = extra; windowLean = max(lean, windowLean); setWindow(windowSize, force: true) }
+        let covered = { (x: CGFloat) in abs(x - self.windowOffset) <= self.windowLean + 0.5 }
+        if extra != windowExtra || !covered(shift.position) || !covered(shift.destination) { windowExtra = extra; setWindow(windowSize, force: true) }
         guard animated, !model.noticesSuspended, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { settle(); return }
         guard displayLink == nil, position != destination || shift.position != shift.destination || closing else { return }
         // Make room for the whole motion once, so no frame waits on a window resize.
@@ -451,7 +492,7 @@ final class NotchPanelController {
             sentinel.isReleasedWhenClosed = false
             let camera = CameraClickView()
             camera.clicked = { [weak self] in
-                guard let self, !self.model.noticesSuspended else { return }
+                guard let self, !self.away else { return }
                 self.presentation.activate(in: self.model)
             }
             sentinel.contentView = camera
@@ -508,7 +549,7 @@ final class NotchPanelController {
         let island = panel.isVisible && !closing
             ? CGRect(x: screen.frame.midX + presentation.islandShift - size.width / 2, y: panel.frame.maxY - size.height, width: size.width, height: size.height)
             : .null
-        let cameraEnabled = !detached && model.preferences.expandOnHover && !model.noticesSuspended
+        let cameraEnabled = !detached && model.preferences.expandOnHover && !away
         let overCamera = cameraEnabled && reaches(CGRect(x: screen.frame.midX - gap / 2, y: screen.frame.maxY - topHeight,
                                                          width: gap, height: topHeight))
         let overIsland = reaches(island)
@@ -582,7 +623,6 @@ final class NotchPanelController {
     }
 
     private func haptic() {
-        guard model.preferences.haptics else { return }
         NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
     }
 
@@ -619,22 +659,30 @@ final class NotchPanelController {
     }
     private func setWindow(_ size: CGSize, force: Bool = false) {
         let size = bounded(size)
+        // A clear window still takes clicks: at rest it hugs the island; only a moving island gets room on both sides.
+        if displayLink != nil || shift.position != shift.destination {
+            windowLean = max(windowLean + abs(windowOffset), abs(shift.position), abs(shift.destination))
+            windowOffset = 0
+        } else {
+            windowLean = 0
+            windowOffset = shift.position
+        }
         let outer = CGSize(width: min(screen.frame.width, size.width + windowExtra + 2 * windowLean), height: size.height)
         guard size != windowSize || force,
-              var frame = NotchGeometry.frame(screen: screen.frame, size: outer, centerX: screen.frame.midX + windowExtra / 2) else { return }
+              var frame = NotchGeometry.frame(screen: screen.frame, size: outer,
+                                              centerX: screen.frame.midX + windowExtra / 2 + windowOffset) else { return }
         if detached { frame.origin.y -= min(4, screen.frame.height - size.height) }
         panel.setFrame(frame, display: true)
         windowSize = size
         if presentation.bubbleExtra != windowExtra { presentation.bubbleExtra = windowExtra }
+        if presentation.windowShift != windowOffset { presentation.windowShift = windowOffset }
     }
     private func settle() {
         displayLink?.invalidate(); displayLink = nil; velocity = .zero
         shift.position = shift.destination; shift.velocity = 0
         if closing { panel.orderOut(nil) } else {
             apply(destination)
-            let lean = abs(shift.destination), leanChanged = lean != windowLean
-            windowLean = lean
-            setWindow(destination, force: leanChanged)
+            setWindow(destination, force: true)
         }
         samplePointer(settling: true)
     }
@@ -645,6 +693,7 @@ final class NotchPanelController {
         disarmPointer()
         cameraSentinel?.close(); cameraSentinel = nil
         appearanceObservation = nil
+        spaceObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }; spaceObservers = []
         presentation.stop(); panel.close()
     }
 }
@@ -712,7 +761,8 @@ struct NotchView: View {
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .offset(x: -extra / 2 + presentation.islandShift) // the window is wider on the right; keep the gap over the camera
+            // The window is wider on the right and may be centred off the camera; keep the gap over the camera.
+            .offset(x: -extra / 2 + presentation.islandShift - presentation.windowShift)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .preferredColorScheme(.dark)
     }
@@ -742,7 +792,7 @@ struct NotchView: View {
                         .allowsHitTesting(open)
                 }
                 if let notice = model.notices.current, !notice.compact, !open {
-                    NoticeView(notice: notice, options: model.noticePreferences,
+                    NoticeView(notice: notice,
                                artwork: notice.kind == .media ? model.media.artworkImage : nil)
                         .frame(height: 64)
                         .opacity(min(1, max(0, (size.height - topHeight) / 64)))
@@ -750,7 +800,7 @@ struct NotchView: View {
             }
             .frame(width: size.width, height: size.height, alignment: .top)
             .background {
-                if model.preferences.translucent && !reduceTransparency {
+                if !reduceTransparency {
                     Rectangle().fill(.ultraThinMaterial).overlay(Color.black.opacity(0.94))
                 } else { Color.black }
             }
@@ -852,7 +902,7 @@ private struct CompactLeading: View {
                 .background {
                     NoticeLeading(notice: notice, model: model).fixedSize().hidden().accessibilityHidden(true)
                         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-                            let measure = PanelPresentation.WingMeasure(kind: notice.id.uuidString, width: width.rounded(.up))
+                            let measure = PanelPresentation.WingMeasure(kind: notice.wingKey, width: width.rounded(.up))
                             if presentation.leadingMeasure != measure { presentation.leadingMeasure = measure }
                         }
                 }

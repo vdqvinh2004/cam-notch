@@ -111,7 +111,7 @@ final class LockScreenController {
         guard !stopped else { return }
         let preferences = model.lockScreen
         if !model.screenLocked { keepAwakeExpired = false }
-        setKeepAwake(model.screenLocked && preferences.keepAwake && !keepAwakeExpired, minutes: preferences.keepAwakeMinutes)
+        setKeepAwake(model.screenLocked && preferences.keepAwake && !keepAwakeExpired, minutes: LockScreenPreferences.keepAwakeMinutes)
         if (model.screenLocked || previewing) && preferences.widgets && Self.available { show(preferences) } else { hide() }
     }
 
@@ -119,7 +119,7 @@ final class LockScreenController {
         guard let screen = NSScreen.screens.first else { hide(); return }
         let size = CGSize(width: 400, height: 340)
         // Below the clock, above the login controls; the offset moves it within that band.
-        let top = screen.frame.maxY - screen.frame.height * 0.3 - CGFloat(preferences.offset)
+        let top = screen.frame.maxY - screen.frame.height * 0.3
         let frame = CGRect(x: screen.frame.midX - size.width / 2, y: top - size.height, width: size.width, height: size.height)
         if let panel {
             if panel.frame != frame { panel.setFrame(frame, display: true) }
@@ -200,12 +200,12 @@ struct LockScreenWidgets: View {
                 }
                 .font(.callout.weight(.medium)).monospacedDigit()
                 .padding(.horizontal, 16).padding(.vertical, 9)
-                .modifier(LockCard(style: preferences.mediaStyle, radius: 20, solid: reduceTransparency))
+                .modifier(LockCard(radius: 20, solid: reduceTransparency))
             }
             if preferences.showsMedia(hasTrack: model.media.status == .ready, playing: media.playing,
                                       pausedSince: model.media.pausedSince, now: model.minute) {
-                LockScreenPlayer(model: model, showsVolume: preferences.volumeControl)
-                    .modifier(LockCard(style: preferences.mediaStyle, radius: 26, solid: reduceTransparency))
+                LockScreenPlayer(model: model, showsVolume: true)
+                    .modifier(LockCard(radius: 26, solid: reduceTransparency))
             }
         }
         .frame(width: 380)
@@ -294,9 +294,8 @@ private struct LockScreenPlayer: View {
     }
 }
 
-/// Glass or See-through (clear glass), as in the lock screen's own widgets; solid when Reduce Transparency is on.
+/// Glass, as in the lock screen's own widgets; solid when Reduce Transparency is on.
 private struct LockCard: ViewModifier {
-    let style: LockScreenPreferences.MediaStyle
     let radius: CGFloat
     let solid: Bool
 
@@ -305,9 +304,9 @@ private struct LockCard: ViewModifier {
         if solid {
             content.background(Color.black.opacity(0.82), in: shape)
         } else if #available(macOS 26, *) {
-            content.glassEffect(style == .glass ? .regular : .clear, in: shape)
+            content.glassEffect(.regular, in: shape)
         } else {
-            content.background(style == .glass ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.black.opacity(0.2)), in: shape)
+            content.background(.ultraThinMaterial, in: shape)
         }
     }
 }

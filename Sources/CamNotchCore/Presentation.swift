@@ -63,6 +63,9 @@ public struct Notice: Equatable, Sendable, Identifiable {
     /// The finished file, shown in Finder when the notice is clicked.
     public let url: URL?
 
+    /// What the closed island's wings are measured for: one key per level kind, so repeated key presses do not re-measure.
+    public var wingKey: String { level.map { "level.\($0.kind)" } ?? id.uuidString }
+
     /// What the notice is about: a newer notice about the same thing replaces it rather than queueing.
     fileprivate var subject: String { "\(kind)|\(connection?.device.id ?? url?.path ?? "")" }
 
@@ -71,7 +74,7 @@ public struct Notice: Equatable, Sendable, Identifiable {
     public var compact: Bool {
         switch kind {
         case .connectivity: connection != nil
-        case .volume: level == nil // a mute toggle with no level to draw
+        case .volume, .brightness: true // the level as a ring beside the camera, like the battery
         case .power, .lowPower, .peripheralBattery, .focus, .battery, .audioOutput, .hourly, .transfer: true
         default: false
         }
@@ -142,20 +145,11 @@ public struct NoticeState: Sendable {
         }
         guard canPresent(resolvedKind) else { return nil }
         // An output that is the device just connected: the connection's wings already say so.
-        if let output = audioOutput?.name, ([current] + queue.map(\.notice)).contains(where: {
-            $0?.connection?.connected == true && $0?.connection?.device.name == output
+        if let output = audioOutput, ([current] + queue.map(\.notice)).contains(where: {
+            guard let connection = $0?.connection, connection.connected else { return false }
+            return output.belongs(to: connection.device)
         }) { return nil }
-        let effectiveDuration: TimeInterval = {
-            guard let preferences else { return duration }
-            switch resolvedKind {
-            case .volume, .brightness: return preferences.hudDuration
-            case .power, .lowPower, .connectivity, .focus: return preferences.statusDuration
-            case .calendar: return preferences.calendarDuration
-            case .media: return preferences.mediaDuration
-            default: return duration
-            }
-        }()
-        guard effectiveDuration.isFinite, effectiveDuration > 0, effectiveDuration <= 60 else { return nil }
+        let effectiveDuration = duration
         expire(at: now)
         let notice = Notice(id: UUID(), title: title, message: message,
                             deadline: now.addingTimeInterval(effectiveDuration), kind: resolvedKind, level: level,
@@ -163,8 +157,8 @@ public struct NoticeState: Sendable {
                             percent: percent.flatMap { (0...100).contains($0) ? $0 : nil }, active: active, device: device,
                             url: url?.isFileURL == true ? url : nil)
         if let connection, connection.connected {
-            queue.removeAll { $0.notice.audioOutput?.name == connection.device.name }
-            if current?.audioOutput?.name == connection.device.name { current = nil }
+            queue.removeAll { $0.notice.audioOutput?.belongs(to: connection.device) == true }
+            if current?.audioOutput?.belongs(to: connection.device) == true { current = nil }
         }
         if resolvedKind.isHUD {
             if let current, !current.kind.isHUD {

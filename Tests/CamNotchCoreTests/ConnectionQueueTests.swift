@@ -116,6 +116,18 @@ private func device(_ name: String) -> ConnectedPeripheral { ConnectedPeripheral
     #expect(state.current?.id == other)
 }
 
+@Test func outputIsTiedToItsConnectionByAddressNotName() {
+    var state = NoticeState()
+    let pods = ConnectedPeripheral(id: "aa-bb-cc-dd-ee-ff", name: "Desk buds")
+    _ = state.show(title: "Connected", message: "", now: epoch, duration: 5, connection: ConnectivityChange(device: pods, connected: true))
+    // Its output, under another name, is already said by the connection.
+    #expect(state.show(title: "Audio output", message: "", now: epoch, duration: 2,
+                       audioOutput: AudioOutputNotice(name: "Buds", uid: "AA-BB-CC-DD-EE-FF:output")) == nil)
+    // A different device that happens to share the name still queues.
+    #expect(state.show(title: "Audio output", message: "", now: epoch, duration: 2,
+                       audioOutput: AudioOutputNotice(name: "Desk buds", uid: "11-22-33-44-55-66:output")) != nil)
+}
+
 @Test func arrivingDeviceIsKnownBeforeItsConnectionIsAnnounced() {
     var changes = ConnectivityChanges()
     let pods = device("AirPods Pro")
@@ -145,8 +157,13 @@ private func device(_ name: String) -> ConnectedPeripheral { ConnectedPeripheral
     var state = NoticeState()
     _ = state.show(title: "Muted", message: "", now: epoch, duration: 1.5, kind: .volume, active: true)
     #expect(state.current?.compact == true && state.current?.active == true)
-    _ = state.show(title: "Volume", message: "", now: epoch, duration: 1.5, level: NoticeLevel(kind: .volume, value: 0.5))
-    #expect(state.current?.compact == false) // the level bar keeps its row
+    let first = state.show(title: "Volume", message: "", now: epoch, duration: 1.5, level: NoticeLevel(kind: .volume, value: 0.5))
+    #expect(state.current?.compact == true) // a ring in the wings, the island stays closed
+    let key = state.current?.wingKey
+    let next = state.show(title: "Volume", message: "", now: epoch, duration: 1.5, level: NoticeLevel(kind: .volume, value: 0.6))
+    #expect(first != next && state.current?.wingKey == key) // key presses keep the measured wings
+    _ = state.show(title: "Brightness", message: "", now: epoch, duration: 1.5, level: NoticeLevel(kind: .brightness, value: 0.3))
+    #expect(state.current?.compact == true && state.current?.wingKey != key)
     var files = NoticeState()
     _ = files.show(title: "Download finished", message: "", now: epoch, duration: 3, kind: .transfer,
                    url: URL(string: "https://example.invalid/file.zip"))

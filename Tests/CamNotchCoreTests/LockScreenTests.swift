@@ -10,11 +10,10 @@ import Testing
     }
 
     @Test func olderOrHostileSettingsDecodeSafely() {
-        let stored = #"{"widgets":true,"offset":9000,"idleMinutes":-3,"keepAwakeMinutes":"x","mediaStyle":"frosted"}"#
+        // Keys of settings no longer offered (position, idle time, style) are ignored.
+        let stored = #"{"widgets":true,"offset":9000,"idleMinutes":-3,"keepAwake":"x","mediaStyle":"frosted"}"#
         let value = LockScreenPreferences.decode(Data(stored.utf8))
-        #expect(value.widgets)
-        #expect(value.offset == 200 && value.idleMinutes == 1)
-        #expect(value.keepAwakeMinutes == 10 && value.mediaStyle == .glass)
+        #expect(value.widgets && !value.keepAwake)
         #expect(LockScreenPreferences.decode(Data("[]".utf8)) == LockScreenPreferences())
         #expect(LockScreenPreferences.decode(Data(repeating: 32, count: 5_000)) == LockScreenPreferences())
     }
@@ -22,7 +21,6 @@ import Testing
     @Test func pausedPlayerHidesAfterIdleDuration() {
         var preferences = LockScreenPreferences()
         preferences.widgets = true
-        preferences.idleMinutes = 10
         let paused = Date(timeIntervalSince1970: 1_000)
         #expect(preferences.showsMedia(hasTrack: true, playing: true, pausedSince: nil, now: paused))
         #expect(preferences.showsMedia(hasTrack: true, playing: false, pausedSince: paused, now: paused.addingTimeInterval(599)))

@@ -44,18 +44,17 @@ import CamNotchCore
     defer { try? FileManager.default.removeItem(at: root) }
     let model = AppModel(defaults: defaults, trayFile: root.appendingPathComponent("tray.json"))
     model.calendarAlertsEnabled = true
-    model.noticePreferences.calendarEnded = true
-    model.noticePreferences.hudDuration = 2.5
+    model.noticePreferences.hourlyChime = true
     let now = Date(timeIntervalSince1970: 90_000)
     let event = CalendarMilestones.Event(id: "fixture", start: now.addingTimeInterval(1), end: now.addingTimeInterval(3))
     model.handleCalendarMilestones([event], at: now)
     model.handleCalendarMilestones([event], at: now.addingTimeInterval(1))
     #expect(model.notices.current?.title == "Calendar event starting")
+    let starting = model.notices.current?.id
     model.handleCalendarMilestones([], at: now.addingTimeInterval(3))
-    #expect(model.notices.current?.title == "Calendar event ended")
+    #expect(model.notices.current?.id == starting) // an ended event is not announced
     let reopened = AppModel(defaults: defaults, trayFile: root.appendingPathComponent("tray.json"))
-    #expect(reopened.noticePreferences.hudDuration == 2.5)
-    #expect(reopened.noticePreferences.calendarEnded)
+    #expect(reopened.noticePreferences.hourlyChime)
     #expect(!reopened.focus.requested)
     #expect(reopened.focus.snapshot == nil)
     model.stop(); reopened.stop()

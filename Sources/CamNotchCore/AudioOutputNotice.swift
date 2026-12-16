@@ -26,4 +26,9 @@ public struct AudioOutputNotice: Equatable, Sendable {
         self.appearance = appearance
         self.iconURL = iconURL?.isFileURL == true ? iconURL : nil
     }
+
+    /// Whether this output is that Bluetooth device: by the address its UID starts with, else (no UID) by name.
+    public func belongs(to device: ConnectedPeripheral) -> Bool {
+        uid.map(device.carries(outputUID:)) ?? (name == device.name)
+    }
 }

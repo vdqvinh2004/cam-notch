@@ -26,3 +26,12 @@ import Testing
     #expect(AudioOutputAppearance.mac.symbol == "laptopcomputer")
     #expect(AudioOutputAppearance.speaker.symbol == "hifispeaker.fill")
 }
+
+@Test func bluetoothOutputIsMatchedToItsDeviceByAddress() {
+    // Core Audio's UID for a Bluetooth output starts with the device address, in either case.
+    let pods = ConnectedPeripheral(id: "aa-bb-cc-dd-ee-ff", name: "Fixture", appearance: .headphones, appleProductID: 0x2024)
+    #expect(pods.carries(outputUID: "AA-BB-CC-DD-EE-FF:output"))
+    #expect(!pods.carries(outputUID: "BuiltInSpeakerDevice"))
+    #expect(pods.modelSymbol == "airpodspro")
+    #expect(ConnectedPeripheral(id: "x", name: "Fixture").modelSymbol == nil)
+}

@@ -5,14 +5,12 @@ import CamNotchCore
 
 struct Preferences: Codable, Equatable {
     var expandOnHover = true
-    var translucent = true
     var displayMode = "main"
     var batteryAlerts = true
-    var lowBatteryThreshold = 20
+    /// The Mac warns below this level, as macOS's own low-battery notice does by default.
+    static let lowBatteryThreshold = 20
     var swipeGestures = true
-    var haptics = true
-    var hideInFullScreen = false
-    var dualActivities = true
+    var hideInFullScreen = true
     /// The closed island's leading wing shows the mark alone, without the name.
     var compactIsland = false
     var callActivity = true
@@ -32,14 +30,10 @@ struct Preferences: Codable, Equatable {
             ((try? values.decodeIfPresent(T.self, forKey: key)) ?? nil) ?? defaultValue
         }
         expandOnHover = value(.expandOnHover, fallback.expandOnHover)
-        translucent = value(.translucent, fallback.translucent)
         displayMode = value(.displayMode, fallback.displayMode)
         batteryAlerts = value(.batteryAlerts, fallback.batteryAlerts)
-        lowBatteryThreshold = value(.lowBatteryThreshold, fallback.lowBatteryThreshold)
         swipeGestures = value(.swipeGestures, fallback.swipeGestures)
-        haptics = value(.haptics, fallback.haptics)
         hideInFullScreen = value(.hideInFullScreen, fallback.hideInFullScreen)
-        dualActivities = value(.dualActivities, fallback.dualActivities)
         compactIsland = value(.compactIsland, fallback.compactIsland)
         callActivity = value(.callActivity, fallback.callActivity)
         captureActivity = value(.captureActivity, fallback.captureActivity)
@@ -71,7 +65,7 @@ final class AppModel {
             if oldValue.displayMode != preferences.displayMode {
                 configurationChanged?()
             }
-            if oldValue.batteryAlerts != preferences.batteryAlerts || oldValue.lowBatteryThreshold != preferences.lowBatteryThreshold {
+            if oldValue.batteryAlerts != preferences.batteryAlerts {
                 applyBatterySnapshot(battery, at: Date())
             }
             if oldValue.transferActivity != preferences.transferActivity, task != nil {
@@ -85,8 +79,8 @@ final class AppModel {
             if let data = try? JSONEncoder().encode(noticePreferences) { defaults.set(data, forKey: "notices.v1") }
             notices.configure(noticePreferences)
             calendarMilestones.reset(); hourlyAlerts.reset()
-            if !noticePreferences.peripheralLowBattery { peripheralAlerts.reset() }
-            if !noticePreferences.peripheralLowBattery || oldValue.peripheralThreshold != noticePreferences.peripheralThreshold {
+            if !noticePreferences.powerNotices {
+                peripheralAlerts.reset()
                 notices.dismiss(kind: .peripheralBattery)
                 peripheralNoticeDeviceIDs.removeAll()
             }
@@ -152,7 +146,6 @@ final class AppModel {
     @ObservationIgnored private var powerAlerts = PowerAlertGate()
     @ObservationIgnored private var peripheralAlerts = PeripheralLowAlerts()
     @ObservationIgnored private var peripheralNoticeDeviceIDs: Set<String> = []
-    @ObservationIgnored private var lastSoundNotice: UUID?
     @ObservationIgnored private let sessionMonitor = NoticeSessionMonitor()
     @ObservationIgnored var systemNotifier: (@MainActor (String, String) -> Void)?
 
@@ -171,7 +164,6 @@ final class AppModel {
         brightnessNoticesEnabled = defaults.object(forKey: "brightness.notices.enabled") as? Bool ?? true
         if let data = defaults.data(forKey: "preferences.v1"), let value = try? JSONDecoder().decode(Preferences.self, from: data) {
             var validated = value
-            validated.lowBatteryThreshold = min(50, max(5, value.lowBatteryThreshold))
             if !DisplaySelection.isValid(value.displayMode) { validated.displayMode = "main" }
             preferences = validated
         } else { preferences = Preferences() }
@@ -298,12 +290,6 @@ final class AppModel {
                 NSSound(named: NSSound.Name("Tink"))?.play()
             }
         } else { hourlyAlerts.reset() }
-        if let notice = notices.current, notice.id != lastSoundNotice {
-            lastSoundNotice = notice.id
-            if noticePreferences.sounds && !noticesSuspended && notice.kind != .hourly {
-                NSSound(named: NSSound.Name("Tink"))?.play()
-            }
-        }
         if !noticesSuspended && watchesCapture {
             capture.listen()
             if ticks.isMultiple(of: 2) { capture.refreshScreen() }
@@ -339,17 +325,17 @@ final class AppModel {
 
     func applyBatterySnapshot(_ value: BatterySnapshot, at date: Date) {
         let transitions = powerAlerts.observe(onAC: value.onAC, lowPower: value.lowPower, percentage: value.percentage)
-        if !noticesSuspended {
+        if !noticesSuspended && noticePreferences.powerNotices {
             var updates: [(title: String, kind: NoticeKind)] = []
             for transition in transitions {
                 let title: String
                 let kind: NoticeKind
                 switch transition {
-                case .connected: guard noticePreferences.powerChanges else { continue }; title = tr("Power connected"); kind = .power
-                case .disconnected: guard noticePreferences.powerChanges else { continue }; title = tr("On battery power"); kind = .power
-                case .lowPowerOn: guard noticePreferences.lowPowerChanges else { continue }; title = tr("Low Power Mode on"); kind = .lowPower
-                case .lowPowerOff: guard noticePreferences.lowPowerChanges else { continue }; title = tr("Low Power Mode off"); kind = .lowPower
-                case .fullyCharged: guard noticePreferences.fullyCharged else { continue }; title = tr("Battery fully charged"); kind = .power
+                case .connected: title = tr("Power connected"); kind = .power
+                case .disconnected: title = tr("On battery power"); kind = .power
+                case .lowPowerOn: title = tr("Low Power Mode on"); kind = .lowPower
+                case .lowPowerOff: title = tr("Low Power Mode off"); kind = .lowPower
+                case .fullyCharged: title = tr("Battery fully charged"); kind = .power
                 }
                 updates.append((title, kind))
             }
@@ -360,12 +346,12 @@ final class AppModel {
             }
         }
         if !preferences.batteryAlerts || value.onAC || value.charging ||
-            (value.percentage.map { $0 >= preferences.lowBatteryThreshold + 3 } ?? false) {
+            (value.percentage.map { $0 >= Preferences.lowBatteryThreshold + 3 } ?? false) {
             lowBatteryNotified = false
         }
         if let percent = value.percentage, (0...100).contains(percent),
            !noticesSuspended, preferences.batteryAlerts, !value.onAC, !value.charging,
-           percent < preferences.lowBatteryThreshold, !lowBatteryNotified {
+           percent < Preferences.lowBatteryThreshold, !lowBatteryNotified {
             _ = notices.show(title: tr("Low battery"), message: trf("%lld%% remaining", percent), now: date, duration: 8,
                              level: NoticeLevel(kind: .battery, value: Double(percent) / 100,
                                                 previousValue: battery.percentage.map { Double($0) / 100 }))
@@ -401,7 +387,6 @@ final class AppModel {
         notices.setSuppressed(suspended)
         if suspended { peripheralNoticeDeviceIDs.removeAll() }
         calendarMilestones.reset(); hourlyAlerts.reset(); powerAlerts.reset()
-        lastSoundNotice = nil
     }
 
     func handlePeripheralSample(_ devices: [ConnectedPeripheral], at date: Date) {
@@ -410,8 +395,8 @@ final class AppModel {
             notices.dismiss(kind: .peripheralBattery)
             peripheralNoticeDeviceIDs.removeAll()
         }
-        guard noticePreferences.peripheralLowBattery, !noticesSuspended else { return }
-        let warnings = peripheralAlerts.observe(devices, threshold: noticePreferences.peripheralThreshold)
+        guard noticePreferences.powerNotices, !noticesSuspended else { return }
+        let warnings = peripheralAlerts.observe(devices, threshold: NoticePreferences.peripheralThreshold)
         guard !warnings.isEmpty else { return }
         let details = warnings.prefix(3).map { warning -> String in
             let channel: String
@@ -422,7 +407,7 @@ final class AppModel {
         let admitted = notices.show(title: tr("Low peripheral battery"), message: details, now: date, duration: 8, kind: .peripheralBattery,
                                     percent: lowest?.percentage, device: lowest?.device)
         peripheralNoticeDeviceIDs = admitted == nil ? [] : Set(warnings.prefix(3).map { $0.device.id })
-        systemNotifier?("Low peripheral battery", trf("Battery levels below %lld%%: %lld. Values may be cached.", noticePreferences.peripheralThreshold, warnings.count))
+        systemNotifier?("Low peripheral battery", trf("Battery levels below %lld%%: %lld. Values may be cached.", NoticePreferences.peripheralThreshold, warnings.count))
     }
 
     func handleCalendarMilestones(_ events: [CalendarMilestones.Event], at date: Date) {
@@ -433,7 +418,7 @@ final class AppModel {
             switch alert.stage {
             case .upcoming: guard noticePreferences.calendarUpcoming else { continue }; title = tr("Calendar event soon")
             case .starting: guard calendarAlertsEnabled else { continue }; title = tr("Calendar event starting")
-            case .ended: guard noticePreferences.calendarEnded else { continue }; title = tr("Calendar event ended")
+            case .ended: continue // the event's page already says it is over
             }
             let message = trf("Selected calendar events: %lld.", alert.count)
             _ = notices.show(title: title, message: message, now: date, duration: 4, kind: .calendar)
