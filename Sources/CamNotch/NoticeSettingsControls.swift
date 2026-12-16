@@ -10,7 +10,7 @@ struct NoticeSettingsControls: View {
         } header: {
             Text(tr("Mac and peripherals"))
         } footer: {
-            Text(tr("Warnings come below 20%. Power notices cover charging, Low Power Mode, a full battery and low accessory batteries. Accessory levels may be out of date; an unknown level never means 0%."))
+            Text(tr("Warnings come when macOS warns of low battery, about 20 minutes before it runs out. Power notices cover charging, Low Power Mode, a full battery and low accessory batteries. Accessory levels may be out of date; an unknown level never means 0%."))
         }
         Section {
             Toggle(tr("Calendar event starting"), isOn: $model.calendarAlertsEnabled)

@@ -35,11 +35,13 @@ down opens it. A second activity sits in a bubble beside the island, with **+N**
 | Now Playing, with controls | MediaRemote through the bundled [mediaremote-adapter](ThirdParty/mediaremote-adapter), run by `/usr/bin/perl` (since macOS 15.4 only entitled processes may use MediaRemote) | none |
 | Mic and camera in use, calls | CoreAudio and CoreMediaIO `DeviceIsRunningSomewhere` listeners, as the menu bar privacy dots | none |
 | Screen recording | the system's screen-recording indicator, polled | none |
-| Next event, *Join* for meetings | EventKit | Calendars, full access (opt-in) |
+| Next event, *Join* for meetings | EventKit; the meeting link Calendar itself detects (private `conferenceURLForDisplay`), else a known meeting host found in the URL, location or notes | Calendars, full access (opt-in) |
 | Downloads, AirDrop | `Progress.addSubscriber(forFileURL:)` on Downloads; no file contents are read | none |
 | Bluetooth devices and batteries | IOBluetooth connect notifications; battery levels polled | Bluetooth (opt-in) |
 | Audio output, volume | CoreAudio default output device | none |
 | Brightness | private DisplayServices, confined to one file; unsupported displays are read-only | none |
+| FaceTime call time (optional) | the call time FaceTime publishes for the Touch Bar (`AXFunctionRowTopLevelElements`), read every 3 s during a call | Accessibility |
+| Hiding in full screen | a window spanning the display, confirmed by its `AXFullScreen` with Accessibility; without it, by the title bar AppKit parks above a full-screen window | none (Accessibility makes it exact) |
 | Volume and brightness keys | opt-in `CGEventTap` that replaces the system HUD | Accessibility |
 | Focus | opt-in, read-only watch of `~/Library/DoNotDisturb/DB`; unreadable never means off | — |
 | Weather | CoreLocation, rounded to about 1 km, sent to Open-Meteo | Location (opt-in) |

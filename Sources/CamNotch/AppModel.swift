@@ -7,8 +7,6 @@ struct Preferences: Codable, Equatable {
     var expandOnHover = true
     var displayMode = "main"
     var batteryAlerts = true
-    /// The Mac warns below this level, as macOS's own low-battery notice does by default.
-    static let lowBatteryThreshold = 20
     var swipeGestures = true
     var hideInFullScreen = true
     /// The closed island's leading wing shows the mark alone, without the name.
@@ -49,6 +47,8 @@ struct BatterySnapshot: Equatable {
     var charging = false
     var onAC = false
     var lowPower = false
+    /// macOS's own low-battery warning (`IOPSGetBatteryWarningLevel`): early at about 20 minutes left, final at 10.
+    var warning = false
     var remainingSeconds: TimeInterval?
 
     static func validatedRemaining(_ estimate: TimeInterval, onAC: Bool) -> TimeInterval? {
@@ -90,8 +90,7 @@ final class AppModel {
     var lockScreen = LockScreenPreferences() {
         didSet { if let data = try? JSONEncoder().encode(lockScreen) { defaults.set(data, forKey: "lockscreen.v1") } }
     }
-    /// From the system's lock and unlock broadcasts.
-    // shortcut: a launch while already locked waits for the next lock; launches happen after login in practice.
+    /// From the session's state at start, then the system's lock and unlock broadcasts.
     private(set) var screenLocked = false
     let media = MediaProvider()
     let audio = AudioProvider()
@@ -141,6 +140,9 @@ final class AppModel {
     @ObservationIgnored private var audioRouteQuietUntil: Date?
     @ObservationIgnored private var lastAudioOutput: AudioOutput?
     @ObservationIgnored private var lowBatteryNotified = false
+    /// IOKit's power-source change source and the Low Power Mode observer: both read the battery the moment it changes.
+    @ObservationIgnored private var powerSource: CFRunLoopSource?
+    @ObservationIgnored private var lowPowerObserver: NSObjectProtocol?
     @ObservationIgnored private var calendarMilestones = CalendarMilestones()
     @ObservationIgnored private var hourlyAlerts = HourlyAlertGate()
     @ObservationIgnored private var powerAlerts = PowerAlertGate()
@@ -188,7 +190,9 @@ final class AppModel {
         sessionMonitor.changed = { [weak self] suspended in self?.setNoticesSuspended(suspended) }
         sessionMonitor.lockChanged = { [weak self] locked in self?.screenLockChanged(locked) }
         sessionMonitor.start()
+        screenLocked = sessionMonitor.locked
         refreshBattery()
+        watchPower()
         hardwareHUD.perform = { [weak self] action, step in self?.handleHardwareKey(action, step: step) ?? .passThrough }
         audio.changed = { [weak self] previous, current in
             self?.handleAudioChange(previous: previous, current: current, at: Date())
@@ -226,6 +230,24 @@ final class AppModel {
                 do { try await Task.sleep(for: .seconds(1)) } catch { break }
                 self?.tick()
             }
+        }
+    }
+
+    /// IOKit posts a change when the charger is plugged or unplugged, the level moves or the warning level changes; the
+    /// minute's poll stays for the time remaining, which it does not post.
+    private func watchPower() {
+        guard powerSource == nil else { return }
+        let context = Unmanaged.passUnretained(self).toOpaque()
+        if let source = IOPSNotificationCreateRunLoopSource({ context in
+            guard let context else { return }
+            // Added to the main run loop below, so this runs on the main thread.
+            MainActor.assumeIsolated { Unmanaged<AppModel>.fromOpaque(context).takeUnretainedValue().refreshBattery() }
+        }, context)?.takeRetainedValue() {
+            CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode)
+            powerSource = source
+        }
+        lowPowerObserver = NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshBattery() }
         }
     }
 
@@ -295,6 +317,8 @@ final class AppModel {
             if ticks.isMultiple(of: 2) { capture.refreshScreen() }
             // shortcut: an app already listed that starts input on an already-running mic fires nothing; re-read while capturing.
             if ticks.isMultiple(of: 15), !capture.state.microphone.isEmpty || capture.state.camera { capture.refresh() }
+            // Every second while ringing, so the time starts when the call is answered.
+            if preferences.callActivity, ticks.isMultiple(of: 3) || capture.callRinging { capture.readCallClock() }
         }
         if !transfers.transfers.isEmpty { transfers.refresh() }
         if ticks.isMultiple(of: 30) { refreshBattery(); audio.refresh() }
@@ -304,6 +328,7 @@ final class AppModel {
     func refreshBattery() {
         var value = BatterySnapshot()
         value.lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        value.warning = IOPSGetBatteryWarningLevel() != kIOPSLowBatteryWarningNone
         if let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
            let list = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] {
             for source in list {
@@ -345,13 +370,13 @@ final class AppModel {
                                  percent: value.percentage, active: first.kind == .lowPower ? value.lowPower : value.onAC)
             }
         }
-        if !preferences.batteryAlerts || value.onAC || value.charging ||
-            (value.percentage.map { $0 >= Preferences.lowBatteryThreshold + 3 } ?? false) {
+        // When macOS itself warns, so the notch agrees with the system (its level has its own hysteresis).
+        if !preferences.batteryAlerts || value.onAC || value.charging || !value.warning {
             lowBatteryNotified = false
         }
         if let percent = value.percentage, (0...100).contains(percent),
            !noticesSuspended, preferences.batteryAlerts, !value.onAC, !value.charging,
-           percent < Preferences.lowBatteryThreshold, !lowBatteryNotified {
+           value.warning, !lowBatteryNotified {
             _ = notices.show(title: tr("Low battery"), message: trf("%lld%% remaining", percent), now: date, duration: 8,
                              level: NoticeLevel(kind: .battery, value: Double(percent) / 100,
                                                 previousValue: battery.percentage.map { Double($0) / 100 }))
@@ -530,6 +555,10 @@ final class AppModel {
     }
 
     func stop() {
+        if let powerSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), powerSource, .defaultMode) }
+        powerSource = nil
+        if let lowPowerObserver { NotificationCenter.default.removeObserver(lowPowerObserver) }
+        lowPowerObserver = nil
         sessionMonitor.stop()
         screenLocked = false
         stopFocusObservation()

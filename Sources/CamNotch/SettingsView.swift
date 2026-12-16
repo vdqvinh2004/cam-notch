@@ -109,6 +109,7 @@ struct GeneralSettings: View {
                 Toggle(tr("Microphone and camera in use"), isOn: $model.preferences.captureActivity)
                 Toggle(tr("Screen recording"), isOn: $model.preferences.screenActivity)
                 Toggle(tr("Downloads and AirDrop"), isOn: $model.preferences.transferActivity)
+                AccessibilityAccessRow()
             } header: {
                 Text(tr("Live activities"))
             } footer: {
@@ -158,6 +159,24 @@ struct NoticesSettings: View {
     }
 }
 
+/// The one Accessibility grant, which macOS does not report changing: checked every 2 seconds.
+struct AccessibilityAccessRow: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 2)) { _ in
+            LabeledContent {
+                if AccessibilityAccess.granted {
+                    CamStatusLabel(tr("Allowed"), systemImage: "checkmark.circle.fill", tone: .success)
+                } else {
+                    Button(tr("Allow Accessibility…")) { AccessibilityAccess.request() }
+                }
+            } label: {
+                Text(tr("Accessibility"))
+                Text(tr("FaceTime's own call time, and full screen told exactly. Also needed for key replacement."))
+            }
+        }
+    }
+}
+
 private struct WeatherStatusLabel: View {
     let weather: WeatherProvider
     var body: some View {
@@ -191,9 +210,7 @@ struct HUDSettingsControls: View {
                 } else {
                     Button(tr("Replace Volume and Brightness Keys for This Session")) { model.hardwareHUD.enable() }
                 }
-                Button(tr("Open Accessibility Settings")) {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) }
-                }
+                AccessibilityAccessRow()
             } header: {
                 Text(tr("Key replacement — optional"))
             } footer: {

@@ -34,6 +34,34 @@ public enum CaptureApps {
     }
 }
 
+/// The call time FaceTime shows beside its menu bar item, such as "FaceTime Video 00:17" or "Audio 1:02:03": a label,
+/// then minutes and seconds, with hours when the call is that long. A bare time is refused, since it may be a clock.
+public enum CallClock {
+    public static func elapsed(in text: String) -> TimeInterval? {
+        let words = text.split(whereSeparator: \.isWhitespace) // FaceTime separates them with a no-break space
+        guard words.count >= 2, let last = words.last else { return nil }
+        let fields = last.split(separator: ":", omittingEmptySubsequences: false).map { Int($0) }
+        guard (2...3).contains(fields.count), last.split(separator: ":").last?.count == 2,
+              let values = fields as? [Int], values.allSatisfy({ $0 >= 0 }), values.dropFirst().allSatisfy({ $0 < 60 }) else { return nil }
+        return TimeInterval(values.reduce(0) { $0 * 60 + $1 })
+    }
+}
+
+/// What kind of call FaceTime holds, from the call item published for the Touch Bar (seen on macOS 27): FaceTime's item
+/// is a video call ("FaceTime Video 04:10"); Phone's item is a FaceTime audio call when it says so ("FaceTime Audio
+/// 00:02") or is a bare button, else a call through the iPhone ("Using Your iPhone 00:11").
+public enum CallKind: Equatable, Sendable {
+    case video, audio, phone
+
+    public init?(source: String, texts: [String]) {
+        switch source {
+        case "com.apple.FaceTime": self = .video
+        case "com.apple.mobilephone": self = texts.isEmpty || texts.contains { $0.hasPrefix("FaceTime") } ? .audio : .phone
+        default: return nil
+        }
+    }
+}
+
 /// How long a call or capture has run survives CamNotch restarting under it (an update, a crash): the start is kept
 /// when the same holder was still running at the last heartbeat, at most `gap` ago. A call that ended and a new one that
 /// began in that gap, while CamNotch was not running, would keep the old start.
@@ -44,8 +72,11 @@ public struct CaptureResume: Codable, Equatable, Sendable {
     public init(key: String, since: Date, seen: Date) { self.key = key; self.since = since; self.seen = seen }
 
     public static let gap: TimeInterval = 90
+    /// How long a call may drop the microphone and still be the same call: switching the input to headphones stops it
+    /// for a moment. A new call takes longer to place: one dialled 11 s after the last ended was seen taking over its time.
+    public static let interruption: TimeInterval = 5
     /// The start for `key` seen at `now`: the saved one when it continues, otherwise `now`.
-    public static func since(_ key: String, now: Date, saved: [CaptureResume]) -> Date {
+    public static func since(_ key: String, now: Date, saved: [CaptureResume], gap: TimeInterval = gap) -> Date {
         guard let record = saved.first(where: { $0.key == key }), record.since <= now,
               now.timeIntervalSince(record.seen) <= gap else { return now }
         return record.since

@@ -64,6 +64,10 @@ verify() {
     [ "$(leaf "$1/Contents/Frameworks/MediaRemoteAdapter.framework")" = "$CERT" ] || fail "adapter framework uses another certificate"
   fi
   echo "$info" | grep -q 'flags=.*runtime' || fail "hardened runtime is off"
+  for entitlement in calendars location; do
+    codesign -d --entitlements - --xml "$1" 2>/dev/null | grep -q "personal-information.$entitlement" \
+      || fail "the $entitlement entitlement is missing: the hardened runtime would refuse that permission"
+  done
   echo "$info" | grep -q '^Identifier=local.camnotch.app$' || fail "bundle identifier"
   [ "$(lipo -archs "$1/Contents/MacOS/CamNotch")" = arm64 ] || fail "not arm64 only"
   plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$2/Contents/Info.plist"; }

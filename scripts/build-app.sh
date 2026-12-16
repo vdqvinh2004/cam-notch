@@ -75,9 +75,20 @@ if [ -z "$identity" ]; then
     printf '%s\n' 'WARNING: no stable signing identity; ad-hoc signing resets permission grants on every rebuild' >&2
     identity=-
 fi
+# The hardened runtime refuses Calendar and Location without these: no prompt appears and the request never succeeds
+# (a Mac that granted access before keeps it, which hid the problem).
+cat > "$stage/app.entitlements" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>com.apple.security.personal-information.calendars</key><true/>
+    <key>com.apple.security.personal-information.location</key><true/>
+</dict></plist>
+PLIST
 /usr/bin/xattr -cr "$staged"
 codesign --force --sign "$identity" --options runtime --timestamp=none "$framework"
-codesign --force --sign "$identity" --options runtime --timestamp=none --identifier local.camnotch.app "$staged"
+codesign --force --sign "$identity" --options runtime --timestamp=none --identifier local.camnotch.app \
+    --entitlements "$stage/app.entitlements" "$staged"
 codesign --verify --deep --strict "$staged"
 # The Cam Group rules the compiler cannot see (menu bar app, x.y.z version, CamKit resources, current SDK stamp).
 sh .build/checkouts/cam-kit/scripts/check-source.sh Sources

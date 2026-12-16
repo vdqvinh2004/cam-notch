@@ -8,6 +8,8 @@ final class NoticeSessionMonitor {
     private var workspaceObservers: [NSObjectProtocol] = []
     private var distributedObservers: [NSObjectProtocol] = []
     private var inactiveReasons: Set<String> = []
+    /// Locked now: read from the session when starting, then kept by the lock broadcasts.
+    var locked: Bool { inactiveReasons.contains("lock") }
 
     func start() {
         guard workspaceObservers.isEmpty else { return }

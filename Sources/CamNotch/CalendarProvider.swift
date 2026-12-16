@@ -140,11 +140,21 @@ final class CalendarProvider {
         available.filter { isCalendarIncluded($0.calendarIdentifier) }
     }
 
+    /// The link Calendar's own Join button opens (`conferenceURLForDisplay`, private, read only when present), else a meeting
+    /// link found in the URL, location or notes, else the event's URL.
+    private static func meetingURL(_ event: EKEvent) -> URL? {
+        let conference = NSSelectorFromString("conferenceURLForDisplay")
+        if event.responds(to: conference), let url = MeetingLink.validated(event.value(forKey: "conferenceURLForDisplay") as? URL) {
+            return url
+        }
+        return MeetingLink.detect(in: [event.url?.absoluteString, event.location, event.notes]) ?? MeetingLink.validated(event.url)
+    }
+
     private func makeEntries(_ events: [EKEvent]) -> [CalendarEntry] {
         events.sorted { $0.startDate < $1.startDate }
             .prefix(100)
             .map { event in
-                let url = MeetingLink.validated(event.url)
+                let url = Self.meetingURL(event)
                 return CalendarEntry(id: "\(event.calendarItemIdentifier):\(event.startDate.timeIntervalSinceReferenceDate)",
                                      title: event.title ?? tr("Untitled event"), start: event.startDate,
                                      end: event.endDate, allDay: event.isAllDay,

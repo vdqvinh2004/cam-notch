@@ -190,7 +190,7 @@ final class PanelPresentation {
     /// What clicking an activity without its own page does: bring the calling or recording app forward, or show the file.
     func open(_ live: Live, in model: AppModel) {
         switch live {
-        case .call: if let app = model.capture.call?.app { AppIdentity.activate(app) }
+        case .call: if let app = model.capture.callApp { AppIdentity.activate(app) }
         case .capture: if let app = model.capture.state.microphone.first { AppIdentity.activate(app) }
         case .transfer: if let url = model.transfers.current?.url { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         case .media, .event, .files: expand(tab: live.tab)
@@ -397,7 +397,9 @@ final class NotchPanelController {
             return FullScreenDetection.Window(layer: layer, ownerPID: pid, bounds: bounds)
         }
         let full = FullScreenDetection.fills(display, windows: windows, ownPID: ProcessInfo.processInfo.processIdentifier,
-                                             menuBarLayer: Int(CGWindowLevelForKey(.mainMenuWindow)), housing: topHeight)
+                                             menuBarLayer: Int(CGWindowLevelForKey(.mainMenuWindow)), housing: topHeight) {
+            AccessibilityAccess.isFullScreen(pid: $0.ownerPID, bounds: $0.bounds)
+        }
         if presentation.fullScreen != full { presentation.fullScreen = full }
     }
 
@@ -956,7 +958,9 @@ private struct CompactTrailing: View {
                     Text(count, format: .number).monospacedDigit().fixedSize().foregroundStyle(.blue)
                         .contentTransition(.numericText(value: Double(count))).animation(reduceMotion ? nil : .smooth, value: count)
                 case .call(let since):
-                    Text(since, style: .timer).monospacedDigit().fixedSize().foregroundStyle(.green)
+                    // Not answered yet: no time runs, as on FaceTime's own call item.
+                    if model.capture.callRinging { Text(tr("Calling…")).fixedSize().foregroundStyle(.secondary) }
+                    else { Text(since, style: .timer).monospacedDigit().fixedSize().foregroundStyle(.green) }
                 case .recording(let since):
                     Text(since, style: .timer).monospacedDigit().fixedSize().foregroundStyle(.red)
                 case .capture(let since):

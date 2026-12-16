@@ -8,7 +8,13 @@ typealias Live = PanelPresentation.Live
 @MainActor enum LiveText {
     static func label(_ live: Live, model: AppModel) -> String {
         switch live {
-        case .call: trf("Call in %@", model.capture.call.flatMap { AppIdentity.name($0.app) } ?? tr("an app"))
+        case .call:
+            switch model.capture.callReading?.kind {
+            case .video?: tr("FaceTime video call")
+            case .audio?: tr("FaceTime audio call")
+            case .phone?: tr("Phone call through iPhone")
+            case nil: trf("Call in %@", model.capture.call.flatMap { AppIdentity.name($0.app) } ?? tr("an app"))
+            }
         case .recording: tr("Screen recording")
         case .capture:
             if let app = model.capture.state.microphone.first {
@@ -25,6 +31,7 @@ typealias Live = PanelPresentation.Live
     /// What VoiceOver reads after the label: the live data the wings show.
     static func value(_ live: Live, model: AppModel) -> Text {
         switch live {
+        case .call where model.capture.callRinging: Text(tr("Calling…"))
         case .call(let since), .recording(let since), .capture(let since): Text(since, style: .relative)
         case .transfer:
             if let fraction = model.transfers.current?.fraction { Text(fraction, format: .percent.precision(.fractionLength(0))) }
@@ -81,7 +88,7 @@ struct LiveLeading: View {
         case .files:
             Image(systemName: "tray.full.fill").frame(width: 20, height: 20).foregroundStyle(.blue)
         case .call:
-            AppIcon(bundleID: model.capture.call?.app, fallback: "phone.fill", tint: .green)
+            AppIcon(bundleID: model.capture.callMark, fallback: "phone.fill", tint: .green)
         case .recording:
             Image(systemName: "record.circle.fill").foregroundStyle(.red)
                 .symbolEffect(.pulse, isActive: !reduceMotion)
@@ -99,7 +106,13 @@ struct LiveLeading: View {
         case .media(let track): track.title
         case .event: model.liveEvent.map { $0.title.isEmpty ? tr("Untitled event") : $0.title }
         case .files: tr("Files")
-        case .call: model.capture.call.flatMap { AppIdentity.name($0.app) } ?? tr("Call")
+        case .call:
+            switch model.capture.callReading?.kind {
+            case .video?: tr("FaceTime Video")
+            case .audio?: tr("FaceTime Audio")
+            case .phone?: tr("iPhone")
+            case nil: model.capture.call.flatMap { AppIdentity.name($0.app) } ?? tr("Call")
+            }
         case .recording: tr("Recording")
         case .capture:
             model.capture.state.microphone.first.flatMap(AppIdentity.name) ?? (model.capture.state.camera ? tr("Camera") : tr("Microphone"))
@@ -249,7 +262,7 @@ private struct LiveRow: View {
 
     private var app: String? {
         switch live {
-        case .call: model.capture.call?.app
+        case .call: model.capture.callMark
         case .capture: model.capture.state.microphone.first
         default: nil
         }
@@ -288,7 +301,9 @@ private struct LiveRow: View {
     }
     @ViewBuilder private var value: some View {
         switch live {
-        case .call(let since): Text(since, style: .timer).foregroundStyle(.green)
+        case .call(let since):
+            if model.capture.callRinging { Text(tr("Calling…")).foregroundStyle(.secondary) }
+            else { Text(since, style: .timer).foregroundStyle(.green) }
         case .capture(let since): Text(since, style: .timer).foregroundStyle(model.capture.state.microphone.isEmpty ? Color.green : Color.orange)
         case .recording(let since): Text(since, style: .timer).foregroundStyle(.red)
         case .transfer:

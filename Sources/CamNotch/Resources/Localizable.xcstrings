@@ -152,6 +152,16 @@
         }
       }
     },
+    "Accessibility" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trợ năng"
+          }
+        }
+      }
+    },
     "Accessibility permission is required. Grant it in System Settings, then explicitly enable again." : {
       "localizations" : {
         "vi" : {
@@ -208,6 +218,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mọi màn hình"
+          }
+        }
+      }
+    },
+    "Allow Accessibility…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép Trợ năng…"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã cho phép"
           }
         }
       }
@@ -608,6 +638,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang gọi trên %@"
+          }
+        }
+      }
+    },
+    "Calling…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang gọi…"
           }
         }
       }
@@ -1078,6 +1118,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở rộng hoạt động trực tiếp khi di chuột"
+          }
+        }
+      }
+    },
+    "FaceTime Audio" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âm thanh FaceTime"
+          }
+        }
+      }
+    },
+    "FaceTime Video" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video FaceTime"
+          }
+        }
+      }
+    },
+    "FaceTime audio call" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộc gọi thoại FaceTime"
+          }
+        }
+      }
+    },
+    "FaceTime video call" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộc gọi video FaceTime"
+          }
+        }
+      }
+    },
+    "FaceTime's own call time, and full screen told exactly. Also needed for key replacement." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian cuộc gọi đúng như FaceTime và nhận biết toàn màn hình chính xác. Cũng cần cho việc thay phím."
           }
         }
       }
@@ -2042,16 +2132,6 @@
         }
       }
     },
-    "Open Accessibility Settings" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mở cài đặt Trợ năng"
-          }
-        }
-      }
-    },
     "Open Calendar" : {
       "localizations" : {
         "vi" : {
@@ -2138,6 +2218,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã tạm dừng"
+          }
+        }
+      }
+    },
+    "Phone call through iPhone" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộc gọi điện thoại qua iPhone"
           }
         }
       }
@@ -2942,12 +3032,12 @@
         }
       }
     },
-    "Warnings come below 20%. Power notices cover charging, Low Power Mode, a full battery and low accessory batteries. Accessory levels may be out of date; an unknown level never means 0%." : {
+    "Warnings come when macOS warns of low battery, about 20 minutes before it runs out. Power notices cover charging, Low Power Mode, a full battery and low accessory batteries. Accessory levels may be out of date; an unknown level never means 0%." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cảnh báo khi pin dưới 20%. Thông báo nguồn điện gồm cắm sạc, Chế độ nguồn điện thấp, pin đầy và pin phụ kiện yếu. Mức pin phụ kiện có thể chưa cập nhật; mức không rõ không bao giờ được coi là 0%."
+            "value" : "Cảnh báo khi macOS báo pin yếu, khoảng 20 phút trước khi hết pin. Thông báo nguồn điện gồm cắm sạc, Chế độ nguồn điện thấp, pin đầy và pin phụ kiện yếu. Mức pin phụ kiện có thể chưa cập nhật; mức không rõ không bao giờ được coi là 0%."
           }
         }
       }
@@ -3118,6 +3208,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "một ứng dụng"
+          }
+        }
+      }
+    },
+    "iPhone" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone"
           }
         }
       }

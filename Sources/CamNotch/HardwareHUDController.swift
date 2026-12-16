@@ -14,11 +14,10 @@ final class HardwareHUDController {
     @ObservationIgnored private var workspaceObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var lockObserver: NSObjectProtocol?
 
-    var accessibilityGranted: Bool { AXIsProcessTrusted() }
-
     func enable() {
         stop()
-        guard AXIsProcessTrusted() else {
+        guard AccessibilityAccess.granted else {
+            AccessibilityAccess.request()
             status = tr("Accessibility permission is required. Grant it in System Settings, then explicitly enable again.")
             return
         }
@@ -75,7 +74,7 @@ final class HardwareHUDController {
             stop(reason: tr("HUD stopped after tap disable/timeout. System keys restored; enable again to retry."))
             return false
         }
-        guard enabled, AXIsProcessTrusted() else {
+        guard enabled, AccessibilityAccess.granted else {
             stop(reason: tr("HUD stopped because Accessibility permission is unavailable."))
             return false
         }

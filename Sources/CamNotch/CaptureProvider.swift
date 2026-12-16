@@ -9,6 +9,10 @@ struct CaptureState: Equatable, Sendable {
     var microphone: [String] = [] // owning app bundle identifiers
     var camera = false
     var screen = false
+    /// FaceTime in front while the camera runs: a video call placed and ringing (FaceTime takes the microphone only when
+    /// the call is answered, seen on macOS 27). shortcut: FaceTime's own camera preview with no call also counts; read
+    /// FaceTime's call window instead if that shows up.
+    var calling: String?
 }
 
 @MainActor @Observable
@@ -16,6 +20,17 @@ final class CaptureProvider {
     private(set) var state = CaptureState()
     /// The calling app and when its call was first seen.
     private(set) var call: (app: String, since: Date)?
+    /// What FaceTime's call item says about the call (`CallClockReader`); nil until read, and for other apps.
+    private(set) var callReading: CallClockReader.Reading?
+    /// The app the call is in: Phone for audio calls and calls through the iPhone, else the app holding the microphone.
+    var callApp: String? { callReading?.source ?? call?.app }
+    /// The app whose mark the call shows: Phone for a call through the iPhone, else the calling app (FaceTime for audio).
+    var callMark: String? { callReading?.kind == .phone ? callReading?.source : call?.app }
+    /// Placed but not answered: a video call before FaceTime takes the microphone, or a call whose item names it but shows
+    /// no time yet.
+    var callRinging: Bool { call != nil && (!callAnswered || callReading?.ringing == true) }
+    /// The call has held the microphone; until then it is a video call ringing (`CaptureState.calling`).
+    @ObservationIgnored private var callAnswered = false
     private(set) var screenSince: Date?
     private(set) var captureSince: Date?
     @ObservationIgnored private var reading = false
@@ -27,6 +42,9 @@ final class CaptureProvider {
     @ObservationIgnored private let defaults: UserDefaults?
     /// The records of the last run, for the first sighting after launch only.
     @ObservationIgnored private var resumable: [CaptureResume]
+    /// Calls and captures that just stopped, kept a moment in case they resume (`CaptureResume.interruption`).
+    @ObservationIgnored private var stopped: [CaptureResume] = []
+    @ObservationIgnored private var readingClock = false
     private static let resumeKey = "capture.resume.v1"
 
     init(resume defaults: UserDefaults? = nil) {
@@ -75,22 +93,65 @@ final class CaptureProvider {
     }
 
     /// Stopping monitoring (or quitting) is not the call ending: the saved start stays for the next run.
-    func reset() { generation += 1; again = false; stopListening(); apply(CaptureState(), persist: false) }
+    func reset() { generation += 1; again = false; stopListening(); apply(CaptureState(), persist: false); stopped = [] }
 
     func apply(_ next: CaptureState, at now: Date = Date(), persist: Bool = true) {
         reading = false
         if again { again = false; refresh() } // a change arrived while reading
         guard next != state else { return }
-        let app = next.microphone.first(where: CaptureApps.isCall)
-        if app != call?.app { call = app.map { ($0, CaptureResume.since("call:" + $0, now: now, saved: resumable)) } }
+        stopped.removeAll { now.timeIntervalSince($0.seen) > CaptureResume.interruption }
+        func stop(_ key: String, since: Date) {
+            stopped.removeAll { $0.key == key }
+            stopped.append(CaptureResume(key: key, since: since, seen: now))
+        }
+        func start(_ key: String) -> Date {
+            let resumed = CaptureResume.since(key, now: now, saved: stopped, gap: CaptureResume.interruption)
+            return resumed < now ? resumed : CaptureResume.since(key, now: now, saved: resumable)
+        }
+        let app = next.microphone.first(where: CaptureApps.isCall) ?? next.calling
+        if app != call?.app {
+            if let call { stop("call:" + call.app, since: call.since) }
+            call = app.map { ($0, start("call:" + $0)) }
+            callReading = nil
+            callAnswered = app.map(next.microphone.contains) ?? false
+            if call != nil { readCallClock() } // ringing or answered: tell at once, not at the next tick
+        } else if let app, !callAnswered, next.microphone.contains(app) {
+            call = (app, now) // answered: the time runs from now, not from when it began ringing
+            callAnswered = true
+            readCallClock()
+        }
         if next.screen != state.screen { screenSince = next.screen ? now : nil }
         let capturing = !next.microphone.isEmpty || next.camera
         if capturing != (!state.microphone.isEmpty || state.camera) {
-            captureSince = capturing ? CaptureResume.since("capture", now: now, saved: resumable) : nil
+            if !capturing, let captureSince { stop("capture", since: captureSince) }
+            captureSince = capturing ? start("capture") : nil
         }
         state = next
         resumable = []
         if persist { heartbeat(at: now) }
+    }
+
+    /// Sets the call's start from the time its app shows (`CallClockReader`), which counts from when the call connected.
+    func readCallClock() {
+        guard let call, !readingClock, !CallClockReader.sources(for: call.app).isEmpty else { return }
+        readingClock = true
+        let app = call.app
+        Task.detached(priority: .utility) { [weak self] in
+            let reading = CallClockReader.read(for: app)
+            await self?.finishClock(app: app, reading: reading, at: Date())
+        }
+    }
+
+    func finishClock(app: String, reading: CallClockReader.Reading?, at now: Date) {
+        readingClock = false
+        guard let call, call.app == app else { return }
+        // A moment without the item (the call ending, a slow read) keeps what was last read.
+        if let reading, reading != callReading { callReading = reading }
+        guard let elapsed = reading?.elapsed else { return }
+        let since = now.addingTimeInterval(-elapsed)
+        // The shown time drops the fraction of a second: only a real difference moves the start.
+        guard abs(since.timeIntervalSince(call.since)) > 1.5 else { return }
+        self.call = (app, since)
     }
 
     /// Saves what is running and that it was still running at `now`; the app calls it every minute and before quitting.
@@ -104,7 +165,10 @@ final class CaptureProvider {
     }
 
     nonisolated private static func read(excluding own: pid_t) -> CaptureState {
-        CaptureState(microphone: CaptureApps.owners(of: microphoneClients(excluding: own)), camera: cameraRunning(), screen: screenWatched())
+        let camera = cameraRunning()
+        let facing = camera && NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.FaceTime").contains(where: \.isActive)
+        return CaptureState(microphone: CaptureApps.owners(of: microphoneClients(excluding: own)), camera: camera, screen: screenWatched(),
+                            calling: facing ? "com.apple.FaceTime" : nil)
     }
 
     nonisolated private static func microphoneClients(excluding own: pid_t) -> [String] {

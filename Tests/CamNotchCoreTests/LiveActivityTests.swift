@@ -32,3 +32,23 @@ import Testing
         #expect(TransferName.display(".part") == ".part")
     }
 }
+
+@Test func callClockReadsTheTimeFaceTimeShows() {
+    #expect(CallClock.elapsed(in: "FaceTime\u{00A0}Video 00:17") == 17)
+    #expect(CallClock.elapsed(in: "FaceTime Audio 12:05") == 725)
+    #expect(CallClock.elapsed(in: "Phone 1:02:03") == 3723)
+    // A bare time may be a clock; malformed times are not durations.
+    #expect(CallClock.elapsed(in: "10:30") == nil)
+    #expect(CallClock.elapsed(in: "FaceTime Video") == nil)
+    #expect(CallClock.elapsed(in: "Meeting 10:75") == nil)
+    #expect(CallClock.elapsed(in: "Meeting 10:5") == nil)
+    #expect(CallClock.elapsed(in: "Meeting :05") == nil)
+}
+
+@Test func callKindComesFromTheAppShowingTheCallItem() {
+    #expect(CallKind(source: "com.apple.FaceTime", texts: ["Someone", "FaceTime Video 00:01"]) == .video)
+    #expect(CallKind(source: "com.apple.mobilephone", texts: ["Someone", "Using Your iPhone"]) == .phone)
+    #expect(CallKind(source: "com.apple.mobilephone", texts: ["Someone", "FaceTime Audio 00:02"]) == .audio)
+    #expect(CallKind(source: "com.apple.mobilephone", texts: []) == .audio)
+    #expect(CallKind(source: "us.zoom.xos", texts: ["Someone"]) == nil)
+}
