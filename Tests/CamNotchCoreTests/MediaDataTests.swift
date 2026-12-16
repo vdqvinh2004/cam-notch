@@ -68,3 +68,39 @@ private func line(_ object: [String: Any]) throws -> Data { try JSONSerializatio
     #expect(stream.apply(try line(["type": "data", "diff": true, "payload": "x"])) == nil)
     #expect(stream.apply(try line(["type": "data", "diff": true, "payload": [:]]))?.title == "Kept")
 }
+
+@Test func playPauseWithoutAFreshPositionKeepsWhereTheTrackWas() throws {
+    var stream = MediaAdapterStream()
+    let start = Date(timeIntervalSince1970: 1_000)
+    let micros = { (date: Date) in date.timeIntervalSince1970 * 1_000_000 }
+    _ = stream.apply(try line(["type": "data", "diff": false, "payload": [
+        "title": "One", "playing": true, "durationMicros": 200_000_000, "elapsedTimeMicros": 30_000_000,
+        "timestampEpochMicros": micros(start)]]), at: start)
+    // Paused 10 s later with the old sample: the line stays at 40 s, not back at 30 s.
+    let paused = try #require(stream.apply(try line(["type": "data", "diff": true, "payload": ["playing": false]]),
+                                           at: start.addingTimeInterval(10)))
+    #expect(!paused.playing && abs(paused.position(at: start.addingTimeInterval(60)) - 40) < 0.001)
+    // Resumed a minute later, still without a position: it continues from 40 s, not ahead by the pause.
+    let resumed = try #require(stream.apply(try line(["type": "data", "diff": true, "payload": ["playing": true]]),
+                                            at: start.addingTimeInterval(70)))
+    #expect(abs(resumed.position(at: start.addingTimeInterval(71)) - 41) < 0.001)
+    // A fresh position from the player always wins.
+    let seeked = try #require(stream.apply(try line(["type": "data", "diff": true, "payload": [
+        "playing": false, "elapsedTimeMicros": 90_000_000, "timestampEpochMicros": micros(start.addingTimeInterval(72))]]),
+                                           at: start.addingTimeInterval(72)))
+    #expect(abs(seeked.position(at: start.addingTimeInterval(80)) - 90) < 0.001)
+}
+
+@Test func positionFollowsThePlayersSpeedAndTheAppsSeek() throws {
+    var stream = MediaAdapterStream()
+    let start = Date(timeIntervalSince1970: 1_000)
+    let fast = try #require(stream.apply(try line(["type": "data", "diff": false, "payload": [
+        "title": "Podcast", "playing": true, "playbackRate": 1.5, "durationMicros": 3_600_000_000,
+        "elapsedTimeMicros": 0, "timestampEpochMicros": start.timeIntervalSince1970 * 1_000_000]]), at: start))
+    #expect(abs(fast.position(at: start.addingTimeInterval(10)) - 15) < 0.001)
+    // The app seeks to 100 s; an artwork-only diff must not take the line back to the old position.
+    stream.seeked(to: 100, at: start.addingTimeInterval(20))
+    let later = try #require(stream.apply(try line(["type": "data", "diff": true, "payload": ["artist": "Host"]]),
+                                          at: start.addingTimeInterval(21)))
+    #expect(abs(later.position(at: start.addingTimeInterval(22)) - 103) < 0.001)
+}

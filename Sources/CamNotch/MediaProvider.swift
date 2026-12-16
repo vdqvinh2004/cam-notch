@@ -164,8 +164,10 @@ final class MediaProvider {
     func seek(to seconds: Double) {
         guard status == .ready, snapshot.duration > 0, snapshot.supports(.seek) else { return }
         let target = min(max(0, seconds), snapshot.duration)
+        let now = Date()
         snapshot.elapsed = target
-        snapshot.sampledAt = Date()
+        snapshot.sampledAt = now
+        stream.seeked(to: target, at: now)
         run(["seek", "\(Int64(target * 1_000_000))"])
     }
 

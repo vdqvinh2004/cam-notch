@@ -135,13 +135,15 @@ struct IslandIconButton: View {
 
 /// Four bars that bounce in Core Animation. The render server runs the animation, so a playing track costs the app no
 /// frames: a SwiftUI symbol effect or a TimelineView re-rendered the whole island each frame or tick (8–11 % CPU measured).
-/// Paused, the bars rest low and dim. In the track's artwork colour, as its progress outline is; dim white without one.
+/// Paused, the bars settle from where they are to four short bars. In the track's artwork colour, as its progress outline
+/// is; dim white without one.
 struct PlayingIndicator: NSViewRepresentable {
     var playing = true
     var tint: Color?
     func makeNSView(context: Context) -> WaveformBars { WaveformBars() }
     func updateNSView(_ view: WaveformBars, context: Context) {
-        view.state = !playing ? .paused : context.environment.accessibilityReduceMotion ? .still : .bouncing
+        view.reduceMotion = context.environment.accessibilityReduceMotion
+        view.state = !playing ? .paused : view.reduceMotion ? .still : .bouncing
         view.color = tint.map { NSColor($0).cgColor } ?? WaveformBars.neutral
     }
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: WaveformBars, context: Context) -> CGSize? { WaveformBars.size }
@@ -152,7 +154,8 @@ final class WaveformBars: NSView {
     private static let periods: [CFTimeInterval] = [0.52, 0.71, 0.46, 0.63]
     private let bars: [CALayer] = (0..<4).map { _ in CALayer() }
     enum State { case bouncing, still, paused }
-    var state = State.bouncing { didSet { if state != oldValue { configure() } } }
+    var state = State.bouncing { didSet { if state != oldValue { configure(from: oldValue) } } }
+    var reduceMotion = false
     static let neutral = NSColor(white: 1, alpha: 0.6).cgColor
     var color = WaveformBars.neutral { didSet { if color != oldValue { bars.forEach { $0.backgroundColor = color } } } }
 
@@ -167,18 +170,31 @@ final class WaveformBars: NSView {
         }
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        configure()
+        configure(from: nil)
     }
     required init?(coder: NSCoder) { nil }
     override var intrinsicContentSize: NSSize { Self.size }
 
-    private func configure() {
+    private func configure(from old: State?) {
         setAccessibilityLabel(state == .paused ? tr("Paused") : tr("Playing"))
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
         for (index, bar) in bars.enumerated() {
+            // Settle from the height the bar shows now, not from its model value, so pausing mid-bounce does not jump.
+            let shown = bar.presentation()?.value(forKeyPath: "transform.scale.y") as? CGFloat ?? 1
             bar.removeAllAnimations()
-            bar.opacity = state == .paused ? 0.5 : 1
             guard state == .bouncing else {
-                bar.transform = state == .paused ? CATransform3DMakeScale(1, 0.3, 1) : CATransform3DIdentity
+                let rest: CGFloat = state == .paused ? 0.3 : 1
+                bar.transform = CATransform3DMakeScale(1, rest, 1)
+                if old != nil, !reduceMotion, abs(shown - rest) > 0.01 {
+                    let settle = CABasicAnimation(keyPath: "transform.scale.y")
+                    settle.fromValue = shown
+                    settle.toValue = rest
+                    settle.duration = 0.3
+                    settle.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                    bar.add(settle, forKey: "settle")
+                }
                 continue
             }
             let bounce = CABasicAnimation(keyPath: "transform.scale.y")
@@ -189,7 +205,8 @@ final class WaveformBars: NSView {
             bounce.repeatCount = .infinity
             bounce.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             bounce.isRemovedOnCompletion = false
-            bounce.timeOffset = Self.periods[index] * Double(index) * 0.37 // out of phase
+            // Out of phase; resuming from the short bars, all rise from there and the periods spread them apart.
+            if old != .paused { bounce.timeOffset = Self.periods[index] * Double(index) * 0.37 }
             bar.add(bounce, forKey: "bounce")
         }
     }

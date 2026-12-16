@@ -85,14 +85,14 @@ private let headphones = ConnectedPeripheral(id: "fixture-headphones", name: "Te
     #expect(state.current?.kind == .connectivity)
     #expect(state.current?.connection == change)
     let timerID = state.show(title: "Low battery", message: "", now: start, duration: 1, kind: .battery)
-    #expect(state.current?.id == timerID)
-    state.expire(at: start.addingTimeInterval(1))
-    #expect(state.current?.id == connectionID)
+    #expect(state.current?.id == connectionID) // the warning waits its turn
     #expect(state.current?.connection?.device.battery.left == 70)
+    state.expire(at: start.addingTimeInterval(5))
+    #expect(state.current?.id == timerID)
     let invalid = state.show(title: "Conflicting", message: "", now: start, duration: 5,
                              level: NoticeLevel(kind: .volume, value: 0.5), connection: change)
     #expect(invalid == nil)
-    #expect(state.current?.id == connectionID)
+    #expect(state.current?.id == timerID)
 }
 
 private final class BatteryFixture: NSObject {

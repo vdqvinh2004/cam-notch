@@ -18,6 +18,8 @@ import CamNotchCore
     #expect(model.notices.current?.message.contains("Low Power Mode on") == true)
     let device = ConnectedPeripheral(id: "fixture", name: "Headphones", battery: PeripheralBattery(values: ["left": 19, "case": 10]))
     model.handlePeripheralSample([device], at: now)
+    #expect(model.notices.current?.kind == .power) // the warning waits its turn
+    model.notices.expire(at: now.addingTimeInterval(5))
     #expect(model.notices.current?.kind == .peripheralBattery)
     #expect(systemDeliveries == 1)
     model.handlePeripheralSample([device], at: now.addingTimeInterval(2))

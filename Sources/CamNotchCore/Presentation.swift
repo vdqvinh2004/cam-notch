@@ -32,6 +32,9 @@ public enum NoticeKind: Sendable {
     case general, volume, brightness, audioOutput, connectivity, calendar, battery
     case power, lowPower, peripheralBattery, media, hourly, focus, transfer
 
+    /// A level shown in answer to a key or a slider, not an announcement.
+    fileprivate var isHUD: Bool { self == .volume || self == .brightness }
+    fileprivate static let urgent = 3
     fileprivate var priority: Int {
         switch self {
         case .battery, .peripheralBattery: 3
@@ -60,6 +63,9 @@ public struct Notice: Equatable, Sendable, Identifiable {
     /// The finished file, shown in Finder when the notice is clicked.
     public let url: URL?
 
+    /// What the notice is about: a newer notice about the same thing replaces it rather than queueing.
+    fileprivate var subject: String { "\(kind)|\(connection?.device.id ?? url?.path ?? "")" }
+
     /// Shown in the closed island's wings (a mark, then a ring or a word), like a Live Activity in its compact
     /// presentation, rather than as a row below the island.
     public var compact: Bool {
@@ -72,6 +78,10 @@ public struct Notice: Equatable, Sendable, Identifiable {
     }
 }
 
+/// The island shows one notice at a time. Announcements wait their turn in a queue, urgent ones first, and each gets its
+/// whole display interval when it comes up; a newer state of the same thing (the same kind about the same device) takes
+/// the older one's place instead of queueing behind it. Level HUDs answer a gesture, so they show at once: the notice they
+/// interrupt resumes afterwards with the time it had left, and a HUD is never queued, since a stale level means nothing.
 public struct NoticeState: Sendable {
     public private(set) var current: Notice?
     private var suppressed = false
@@ -88,7 +98,7 @@ public struct NoticeState: Sendable {
     private mutating func filterForFocus() {
         guard focusRestricted else { return }
         let settings = preferences ?? NoticePreferences()
-        pending.removeAll { !settings.allowsDuringFocus($0.notice.kind) }
+        queue.removeAll { !settings.allowsDuringFocus($0.notice.kind) }
         if let current, !settings.allowsDuringFocus(current.kind) { self.current = nil }
     }
     public func canPresent(_ kind: NoticeKind) -> Bool {
@@ -98,18 +108,20 @@ public struct NoticeState: Sendable {
         suppressed = value
         if value { clear() }
     }
-    public mutating func clear() { current = nil; pending.removeAll() }
+    public mutating func clear() { current = nil; queue.removeAll() }
     public mutating func dismiss(kind: NoticeKind) {
-        pending.removeAll { $0.notice.kind == kind }
+        queue.removeAll { $0.notice.kind == kind }
         if current?.kind == kind { current = nil }
     }
-    private struct PendingNotice: Sendable {
-        let notice: Notice
-        let expiresAt: Date
-        let durationOnPresentation: TimeInterval?
+    private struct Queued: Sendable {
+        var notice: Notice
+        /// How long it shows once it comes up: its whole interval, or what was left when a HUD interrupted it.
+        var duration: TimeInterval
+        /// An announcement that waited this long is old news and is dropped.
+        var staleAt: Date
     }
-    // One latest notice per kind; only output notices queued behind connectivity get a fresh display interval.
-    private var pending: [PendingNotice] = []
+    private var queue: [Queued] = []
+    private static let maximumWait: TimeInterval = 60
     public init() {}
 
     @discardableResult
@@ -130,7 +142,7 @@ public struct NoticeState: Sendable {
         }
         guard canPresent(resolvedKind) else { return nil }
         // An output that is the device just connected: the connection's wings already say so.
-        if let output = audioOutput?.name, ([current] + pending.map(\.notice)).contains(where: {
+        if let output = audioOutput?.name, ([current] + queue.map(\.notice)).contains(where: {
             $0?.connection?.connected == true && $0?.connection?.device.name == output
         }) { return nil }
         let effectiveDuration: TimeInterval = {
@@ -151,28 +163,36 @@ public struct NoticeState: Sendable {
                             percent: percent.flatMap { (0...100).contains($0) ? $0 : nil }, active: active, device: device,
                             url: url?.isFileURL == true ? url : nil)
         if let connection, connection.connected {
-            pending.removeAll { $0.notice.audioOutput?.name == connection.device.name }
+            queue.removeAll { $0.notice.audioOutput?.name == connection.device.name }
             if current?.audioOutput?.name == connection.device.name { current = nil }
         }
-        let connectionWaiting = current?.kind == .connectivity || pending.contains { $0.notice.kind == .connectivity }
-        pending.removeAll { $0.notice.kind == resolvedKind }
-        if let current, current.kind != resolvedKind {
-            let deferred = current.kind == .audioOutput && resolvedKind == .connectivity
-            pending.append(PendingNotice(notice: current,
-                                         expiresAt: deferred ? now.addingTimeInterval(60) : current.deadline,
-                                         durationOnPresentation: deferred ? max(0.1, current.deadline.timeIntervalSince(now)) : nil))
+        if resolvedKind.isHUD {
+            if let current, !current.kind.isHUD {
+                // A warning keeps the island; the level it would have shown is stale by the time the warning ends.
+                guard current.kind.priority < NoticeKind.urgent else { return nil }
+                queue.insert(Queued(notice: current, duration: max(1, current.deadline.timeIntervalSince(now)),
+                                    staleAt: now.addingTimeInterval(Self.maximumWait)), at: 0)
+            }
+            current = notice
+            return notice.id
         }
-        current = nil
-        let deferred = resolvedKind == .audioOutput && connectionWaiting
-        pending.append(PendingNotice(notice: notice,
-                                     expiresAt: deferred ? now.addingTimeInterval(60) : notice.deadline,
-                                     durationOnPresentation: deferred ? effectiveDuration : nil))
+        if let current, current.subject == notice.subject {
+            self.current = notice // the newer state of what is showing, with a fresh interval
+            return notice.id
+        }
+        let entry = Queued(notice: notice, duration: effectiveDuration, staleAt: now.addingTimeInterval(Self.maximumWait))
+        if let index = queue.firstIndex(where: { $0.notice.subject == notice.subject }) {
+            queue[index] = entry
+        } else {
+            let index = queue.firstIndex { $0.notice.kind.priority < resolvedKind.priority } ?? queue.endIndex
+            queue.insert(entry, at: index)
+        }
         promote(at: now)
         return notice.id
     }
 
     public mutating func dismiss(id: UUID, at now: Date = Date()) {
-        pending.removeAll { $0.notice.id == id }
+        queue.removeAll { $0.notice.id == id }
         guard current?.id == id else { return }
         current = nil
         promote(at: now)
@@ -181,7 +201,8 @@ public struct NoticeState: Sendable {
     /// Whether `expire(at:)` would change anything; the app's once-a-second tick checks first, so an unchanged state does
     /// not wake every view that shows notices.
     public func expires(at now: Date) -> Bool {
-        current.map { now >= $0.deadline } ?? !pending.isEmpty || pending.contains { now >= $0.expiresAt }
+        guard let current else { return !queue.isEmpty }
+        return now >= current.deadline || queue.contains { now >= $0.staleAt }
     }
 
     public mutating func expire(at now: Date) {
@@ -190,21 +211,14 @@ public struct NoticeState: Sendable {
     }
 
     private mutating func promote(at now: Date) {
-        pending.removeAll { now >= $0.expiresAt }
-        guard current == nil, !pending.isEmpty else { return }
-        // On equal priority the newest arrival wins, including after an interruption.
-        var selected = pending.startIndex
-        for index in pending.indices where pending[index].notice.kind.priority >= pending[selected].notice.kind.priority {
-            selected = index
-        }
-        let next = pending.remove(at: selected)
-        if let duration = next.durationOnPresentation {
-            let notice = next.notice
-            current = Notice(id: notice.id, title: notice.title, message: notice.message,
-                             deadline: now.addingTimeInterval(duration), kind: notice.kind,
-                             level: notice.level, connection: notice.connection, audioOutput: notice.audioOutput,
-                             percent: notice.percent, active: notice.active, device: notice.device, url: notice.url)
-        } else { current = next.notice }
+        queue.removeAll { now >= $0.staleAt }
+        guard current == nil, !queue.isEmpty else { return }
+        let next = queue.removeFirst()
+        let notice = next.notice
+        current = Notice(id: notice.id, title: notice.title, message: notice.message,
+                         deadline: now.addingTimeInterval(next.duration), kind: notice.kind,
+                         level: notice.level, connection: notice.connection, audioOutput: notice.audioOutput,
+                         percent: notice.percent, active: notice.active, device: notice.device, url: notice.url)
     }
 }
 

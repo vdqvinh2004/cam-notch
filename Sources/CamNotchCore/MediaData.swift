@@ -29,6 +29,8 @@ public struct MediaData: Equatable, Sendable {
     public var duration: Double
     public var elapsed: Double
     public var playing: Bool
+    /// Seconds of track per second while playing: 1, or the player's speed (a podcast at 1.5×).
+    public var rate: Double
     public var artwork: Data?
     /// When `elapsed` was true.
     public var sampledAt: Date
@@ -46,7 +48,9 @@ public struct MediaData: Equatable, Sendable {
         let week = 604_800_000_000.0
         duration = (MediaValue.number(raw["durationMicros"], range: 0...week) ?? 0) / 1_000_000
         elapsed = (MediaValue.number(raw["elapsedTimeMicros"], range: 0...week) ?? 0) / 1_000_000
-        playing = MediaValue.bool(raw["playing"]) ?? ((MediaValue.number(raw["playbackRate"], range: 0...16) ?? 0) > 0)
+        let playbackRate = MediaValue.number(raw["playbackRate"], range: 0...16) ?? 0
+        playing = MediaValue.bool(raw["playing"]) ?? (playbackRate > 0)
+        rate = playbackRate > 0 ? playbackRate : 1 // paused reports 0; the speed matters only while playing
         if let text = raw["artworkData"] as? String, text.utf8.count <= 7 * 1_024 * 1_024,
            let data = Data(base64Encoded: text), data.count <= 5 * 1_024 * 1_024 {
             artwork = data
@@ -69,7 +73,7 @@ public struct MediaData: Equatable, Sendable {
     public func supports(_ command: MediaCommand) -> Bool { commands?.contains(command.rawValue) ?? true }
 
     public func position(at date: Date) -> Double {
-        let value = elapsed + (playing ? max(0, date.timeIntervalSince(sampledAt)) : 0)
+        let value = elapsed + (playing ? rate * max(0, date.timeIntervalSince(sampledAt)) : 0)
         return duration > 0 ? min(duration, value) : value
     }
 }
@@ -78,12 +82,14 @@ public struct MediaData: Equatable, Sendable {
 /// a diff updates it, and a null value removes a key.
 public struct MediaAdapterStream {
     private var state: [String: Any] = [:]
+    private var last: MediaData?
     public init() {}
 
     /// The new state, or nil when the line is not a valid data update (it is then ignored).
     public mutating func apply(_ line: Data, at now: Date = Date()) -> MediaData? {
         guard let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
               object["type"] as? String == "data", let payload = object["payload"] as? [String: Any] else { return nil }
+        let before = state
         if MediaValue.bool(object["diff"]) == true {
             for (key, value) in payload {
                 if value is NSNull { state.removeValue(forKey: key) } else { state[key] = value }
@@ -91,7 +97,26 @@ public struct MediaAdapterStream {
         } else {
             state = payload
         }
-        return MediaData(adapter: state, at: now)
+        var data = MediaData(adapter: state, at: now)
+        // Players often flip play/pause without a fresh position: the old sample would put a paused track back where it
+        // was last sampled, and a resumed one ahead by the pause. Anchor the position where the track was at the flip.
+        if let last, data.playing != last.playing, data.identity == last.identity,
+           ["elapsedTimeMicros", "timestampEpochMicros"].allSatisfy({ (before[$0] as? NSNumber) == (state[$0] as? NSNumber) }) {
+            let position = last.position(at: now)
+            state["elapsedTimeMicros"] = NSNumber(value: (position * 1_000_000).rounded(.down))
+            state["timestampEpochMicros"] = NSNumber(value: (now.timeIntervalSince1970 * 1_000_000).rounded(.down))
+            data = MediaData(adapter: state, at: now)
+        }
+        last = data
+        return data
+    }
+
+    /// A seek the app sent: later lines that carry no fresh position continue from there, not from before the seek.
+    public mutating func seeked(to seconds: Double, at now: Date = Date()) {
+        guard last != nil else { return }
+        state["elapsedTimeMicros"] = NSNumber(value: (seconds * 1_000_000).rounded(.down))
+        state["timestampEpochMicros"] = NSNumber(value: (now.timeIntervalSince1970 * 1_000_000).rounded(.down))
+        last = MediaData(adapter: state, at: now)
     }
 }
 

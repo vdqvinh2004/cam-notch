@@ -46,7 +46,7 @@ extension AppModel {
 
     private func qaNotice(_ name: String) {
         let now = Date()
-        notices.clear() // a real notice (low battery) would otherwise outrank the staged one
+        notices.clear() // a real notice (low battery) would otherwise show ahead of the staged one
         switch name {
         case "airpods":
             let pods = ConnectedPeripheral(id: "qa", name: "AirPods Pro", battery: PeripheralBattery(values: ["left": 82, "right": 76, "case": 40]),

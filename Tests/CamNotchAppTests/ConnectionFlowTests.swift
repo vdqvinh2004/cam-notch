@@ -76,11 +76,13 @@ import CamNotchCore
     let low = ConnectedPeripheral(id: "low", name: "Fixture low", battery: PeripheralBattery(values: ["case": 10]))
     let other = ConnectedPeripheral(id: "other", name: "Fixture other")
     model.handlePeripheralSample([low, other], at: time)
-    _ = model.notices.show(title: "Battery fixture", message: "", now: time, duration: 3, kind: .battery) // the newer of equals wins
-    #expect(model.notices.current?.kind == .battery)
+    _ = model.notices.show(title: "Battery fixture", message: "", now: time, duration: 3, kind: .battery)
+    #expect(model.notices.current?.kind == .peripheralBattery)
     model.handlePeripheralSample([other], at: time.addingTimeInterval(1))
-    model.notices.expire(at: time.addingTimeInterval(3.1))
-    #expect(model.notices.current == nil)
+    model.notices.expire(at: time.addingTimeInterval(1))
+    #expect(model.notices.current?.kind == .battery)
+    model.notices.expire(at: time.addingTimeInterval(4))
+    #expect(model.notices.current == nil) // the retired warning never comes back
 }
 
 @Test @MainActor func outputNoticeCarriesTheNewOutputsOwnVolume() throws {

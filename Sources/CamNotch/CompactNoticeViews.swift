@@ -98,7 +98,10 @@ struct NoticeTrailing: View {
 
     private var percent: Int? {
         switch notice.kind {
-        case .connectivity: notice.connection.flatMap { $0.connected ? $0.device.battery.lowest : nil }
+        // Read live: the device reports its battery a few seconds after the connection is announced.
+        case .connectivity: notice.connection.flatMap { change in
+            change.connected ? (model.connectivity.devices.first { $0.id == change.device.id }?.battery ?? change.device.battery).lowest : nil
+        }
         case .battery: notice.percent ?? notice.level.map { Int(($0.value * 100).rounded()) }
         case .power, .lowPower, .peripheralBattery: notice.percent
         case .audioOutput: output.muted == true ? nil : output.percent // muted says so instead

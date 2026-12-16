@@ -18,28 +18,65 @@ private let epoch = Date(timeIntervalSince1970: 40_000)
     #expect(state.current == nil)
 }
 
-@Test func connectionPreemptsOutputButResumesRemainingOutputTime() {
+@Test func showingOutputFinishesBeforeTheConnectionGetsItsWholeInterval() {
     var state = NoticeState()
     let output = state.show(title: "Audio output", message: "Fixture", now: epoch, duration: 2, kind: .audioOutput)
-    _ = state.show(title: "Connected", message: "", now: epoch.addingTimeInterval(0.5), duration: 5, kind: .connectivity)
-    #expect(state.current?.kind == .connectivity)
-    state.expire(at: epoch.addingTimeInterval(5.5))
+    let connection = state.show(title: "Connected", message: "", now: epoch.addingTimeInterval(0.5), duration: 5, kind: .connectivity)
     #expect(state.current?.id == output)
+    state.expire(at: epoch.addingTimeInterval(2))
+    #expect(state.current?.id == connection)
     #expect(state.current?.deadline == epoch.addingTimeInterval(7))
 }
 
-@Test func queuedOutputCoalescesAndStillYieldsToUrgentNotices() {
+@Test func queuedOutputCoalescesInPlaceAndUrgentNoticesGoFirst() {
     var state = NoticeState()
     _ = state.show(title: "Connected", message: "", now: epoch, duration: 5, kind: .connectivity)
     _ = state.show(title: "Output A", message: "", now: epoch, duration: 2, kind: .audioOutput)
     let latest = state.show(title: "Output B", message: "", now: epoch.addingTimeInterval(1), duration: 2, kind: .audioOutput)
-    _ = state.show(title: "Low battery", message: "", now: epoch.addingTimeInterval(2), duration: 8, kind: .battery)
-    #expect(state.current?.kind == .battery)
-    state.expire(at: epoch.addingTimeInterval(10))
+    let battery = state.show(title: "Low battery", message: "", now: epoch.addingTimeInterval(2), duration: 8, kind: .battery)
+    #expect(state.current?.kind == .connectivity)
+    state.expire(at: epoch.addingTimeInterval(5))
+    #expect(state.current?.id == battery)
+    #expect(state.current?.deadline == epoch.addingTimeInterval(13))
+    state.expire(at: epoch.addingTimeInterval(13))
     #expect(state.current?.id == latest)
-    #expect(state.current?.deadline == epoch.addingTimeInterval(12))
-    state.expire(at: epoch.addingTimeInterval(12))
+    #expect(state.current?.deadline == epoch.addingTimeInterval(15))
+    state.expire(at: epoch.addingTimeInterval(15))
     #expect(state.current == nil)
+}
+
+@Test func differentDevicesAndFilesEachGetTheirTurn() {
+    var state = NoticeState()
+    let pods = ConnectivityChange(device: device("AirPods Pro"), connected: true)
+    let mouse = ConnectivityChange(device: device("MX Master"), connected: true)
+    let first = state.show(title: "Connected", message: "", now: epoch, duration: 5, connection: pods)
+    let second = state.show(title: "Connected", message: "", now: epoch, duration: 5, connection: mouse)
+    // The same device again is its newer state, not a third notice.
+    let gone = state.show(title: "Disconnected", message: "", now: epoch.addingTimeInterval(1), duration: 5,
+                          connection: ConnectivityChange(device: device("AirPods Pro"), connected: false))
+    #expect(state.current?.id == gone && first != nil)
+    state.expire(at: epoch.addingTimeInterval(6))
+    #expect(state.current?.id == second)
+    state.expire(at: epoch.addingTimeInterval(11))
+    #expect(state.current == nil)
+    let a = state.show(title: "Download finished", message: "", now: epoch.addingTimeInterval(20), duration: 3, kind: .transfer,
+                       url: URL(fileURLWithPath: "/tmp/a.zip"))
+    let b = state.show(title: "Download finished", message: "", now: epoch.addingTimeInterval(20), duration: 3, kind: .transfer,
+                       url: URL(fileURLWithPath: "/tmp/b.zip"))
+    #expect(state.current?.id == a)
+    state.expire(at: epoch.addingTimeInterval(23))
+    #expect(state.current?.id == b)
+}
+
+@Test func hudInterruptsAnAnnouncementWhichResumesWithItsRemainingTime() {
+    var state = NoticeState()
+    let connection = state.show(title: "Connected", message: "", now: epoch, duration: 5, kind: .connectivity)
+    _ = state.show(title: "Volume", message: "", now: epoch.addingTimeInterval(1), duration: 1.5,
+                   level: NoticeLevel(kind: .volume, value: 0.5))
+    #expect(state.current?.kind == .volume)
+    state.expire(at: epoch.addingTimeInterval(2.5))
+    #expect(state.current?.id == connection)
+    #expect(state.current?.deadline == epoch.addingTimeInterval(6.5))
 }
 
 @Test func queuedOutputExpiresAcrossLongGapsAndCanBeDismissedByIdentity() throws {
@@ -87,6 +124,21 @@ private func device(_ name: String) -> ConnectedPeripheral { ConnectedPeripheral
     #expect(changes.arriving(pods.id))
     _ = changes.observe([pods], at: epoch.addingTimeInterval(1.6))
     #expect(!changes.arriving(pods.id))
+}
+
+// The provider samples again 1.2 s after a change: a disconnection seen only by the next minute's poll is lost as a baseline.
+@Test func disconnectionNeedsASecondSampleWithinTheWindow() {
+    var changes = ConnectivityChanges()
+    let pods = device("AirPods Pro")
+    _ = changes.observe([pods], at: epoch)
+    _ = changes.observe([pods], at: epoch.addingTimeInterval(5))
+    #expect(changes.observe([], at: epoch.addingTimeInterval(6)).isEmpty)
+    #expect(changes.observe([], at: epoch.addingTimeInterval(7.2)) == [ConnectivityChange(device: pods, connected: false)])
+    var late = ConnectivityChanges()
+    _ = late.observe([pods], at: epoch)
+    _ = late.observe([pods], at: epoch.addingTimeInterval(5))
+    _ = late.observe([], at: epoch.addingTimeInterval(6))
+    #expect(late.observe([], at: epoch.addingTimeInterval(66)).isEmpty)
 }
 
 @Test func compactNoticesKeepWhatTheyAnnounce() {

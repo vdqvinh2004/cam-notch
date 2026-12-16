@@ -12,7 +12,10 @@ import Testing
     let first = state.show(title: "Muted", message: "", now: Date(), duration: 1.5, level: level)
     #expect(first != nil)
     #expect(state.current?.level == level)
-    _ = state.show(title: "Timer finished", message: "Done", now: Date(), duration: 8)
+    let now = Date()
+    _ = state.show(title: "Timer finished", message: "Done", now: now, duration: 8)
+    #expect(state.current?.level == level) // an announcement waits for the HUD
+    state.expire(at: now.addingTimeInterval(1.5))
     #expect(state.current?.level == nil)
     #expect(NoticeLevel(kind: .volume, value: 0)?.value == 0)
     #expect(NoticeLevel(kind: .volume, value: 1)?.value == 1)

@@ -263,7 +263,7 @@ final class AppModel {
             audioRouteQuietUntil = date.addingTimeInterval(1)
             // AirPods connecting switch the output a moment before their connection is announced: that notice says both.
             if soundNoticesEnabled, !hardwareHUD.enabled, let priorOutput, let output = current.output,
-               priorOutput.uid != output.uid, !(connectivity.noticesEnabled && connectivity.arriving(named: output.name)) {
+               priorOutput.uid != output.uid, !(connectivity.noticesEnabled && connectivity.announcesSoon(output)) {
                 _ = notices.show(title: tr("Audio output"), message: output.name, now: date, duration: 2,
                                  audioOutput: AudioOutputNotice(name: output.name, appearance: output.appearance,
                                                                 iconURL: output.appearance == .mac ? nil : output.iconURL, uid: output.uid),

@@ -24,6 +24,7 @@ import Testing
     let secondValue = state.show(title: "Second", message: "", now: now, duration: 5)
     let first = try #require(firstValue)
     let second = try #require(secondValue)
+    #expect(state.current?.id == second) // the newer notice of the same kind takes the place of the first
     state.dismiss(id: first)
     #expect(state.current?.id == second)
     state.expire(at: now.addingTimeInterval(2))

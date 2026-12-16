@@ -169,15 +169,19 @@ final class PanelPresentation {
     func activate(in model: AppModel) {
         if let notice = model.notices.current {
             if let tab = noticeTab(in: model) { expand(tab: tab) }
-            else if let url = notice.url { NSWorkspace.shared.activateFileViewerSelecting([url]); feedback?() }
+            else if let url = notice.url { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         }
         else if let live = live(in: model) { open(live, in: model) }
         else { expand() }
     }
-    func dismiss(in model: AppModel) {
+    /// Returns false when there was no notice or activity to dismiss.
+    @discardableResult func dismiss(in model: AppModel) -> Bool {
+        var dismissed = true
         if let notice = model.notices.current { model.notices.dismiss(id: notice.id) }
         else if let live = live(in: model) { hidden[live.kind] = live }
+        else { dismissed = false }
         collapse()
+        return dismissed
     }
     /// What clicking an activity without its own page does: bring the calling or recording app forward, or show the file.
     func open(_ live: Live, in model: AppModel) {
@@ -188,10 +192,10 @@ final class PanelPresentation {
         case .media, .event, .files: expand(tab: live.tab)
         case .recording: return
         }
-        feedback?()
     }
     @ObservationIgnored var layout: (() -> Void)?
-    /// Trackpad haptic for a completed interaction; the controller checks the owner's preference.
+    /// Trackpad haptic for a change the finger on the trackpad causes but does not already feel as a click; the controller
+    /// checks the owner's preference.
     @ObservationIgnored var feedback: (() -> Void)?
     @ObservationIgnored private var hoverTask: Task<Void, Never>?
 
@@ -212,10 +216,11 @@ final class PanelPresentation {
         hoverTask = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(inside ? 220 : 180)) } catch { return }
             guard let self, !self.pinned else { return }
+            let opening = inside && !self.expanded
             if inside, let tab { self.tab = tab }
             self.expanded = inside
             self.layout?()
-            if inside { self.feedback?() }
+            if opening { self.feedback?() }
         }
     }
     /// Content, the error line and the page dots, inside the expanded island below the camera band.
@@ -229,13 +234,15 @@ final class PanelPresentation {
         self.tab = tab
         layout?()
     }
-    func cycle(_ step: Int, in model: AppModel) {
+    /// Returns false when there is only one page, so nothing changed.
+    @discardableResult func cycle(_ step: Int, in model: AppModel) -> Bool {
         let pages = pages(in: model)
-        guard pages.count > 1 else { return }
+        guard pages.count > 1 else { return false }
         let index = pages.firstIndex(of: page(in: model)) ?? 0
         tab = pages[(index + step + pages.count) % pages.count]
         tabForward = step > 0
         layout?()
+        return true
     }
     func resetHover() { hoverTask?.cancel(); pointerInside = false; bubbleHovered = false }
     func stop() { resetHover(); layout = nil }
@@ -559,10 +566,10 @@ final class NotchPanelController {
     private func perform(_ direction: SwipeDirection, expanded: Bool) {
         switch (direction, expanded) {
         case (.down, false): presentation.expand(tab: presentation.live(in: model)?.tab ?? presentation.tab)
-        case (.up, false): presentation.dismiss(in: model)
+        case (.up, false): guard presentation.dismiss(in: model) else { return }
         case (.up, true): presentation.collapse()
-        case (.left, true): presentation.cycle(1, in: model)
-        case (.right, true): presentation.cycle(-1, in: model)
+        case (.left, true): guard presentation.cycle(1, in: model) else { return }
+        case (.right, true): guard presentation.cycle(-1, in: model) else { return }
         case (.left, false), (.right, false):
             guard case .media = presentation.live(in: model) else { return }
             // As the owner asked: a swipe to the right plays the next track, to the left the previous one.
@@ -762,10 +769,11 @@ struct NotchView: View {
             guard model.trayAvailable, !urls.isEmpty, urls.allSatisfy(\.isFileURL) else { return false }
             model.addFiles(urls)
             presentation.expand(tab: .files)
-            presentation.feedback?()
             return true
         } isTargeted: { targeted in
-            presentation.receivingFiles = targeted && model.trayAvailable
+            let receiving = targeted && model.trayAvailable
+            if receiving, !presentation.receivingFiles { presentation.feedback?() } // felt while the finger still holds the drag
+            presentation.receivingFiles = receiving
             if presentation.receivingFiles, presentation.page(in: model) != .files || !presentation.expanded {
                 presentation.expand(tab: .files, pinned: presentation.pinned)
             } else if !targeted, !presentation.pinned, presentation.tab == .files { presentation.collapse() } // dragged away without dropping
@@ -890,12 +898,8 @@ private struct CompactTrailing: View {
             if model.notices.current == nil {
                 switch live {
                 case .media:
-                    // Paused, a pause mark: still bars read as a very quiet track. Same width, so the wing does not move.
-                    if model.media.snapshot.playing { PlayingIndicator(tint: model.media.artworkTint) }
-                    else {
-                        Image(systemName: "pause.fill").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
-                            .frame(width: WaveformBars.size.width)
-                    }
+                    // One view for both states, so pausing settles the bars rather than swapping in a mark.
+                    PlayingIndicator(playing: model.media.snapshot.playing, tint: model.media.artworkTint)
                 case .event:
                     if let event = model.liveEvent { EventCountdown(event: event) }
                 case .files(let count):
@@ -1084,7 +1088,7 @@ final class ProgressEdge: NSView {
         let run = CABasicAnimation(keyPath: "strokeEnd")
         run.fromValue = start
         run.toValue = 1
-        run.duration = media.duration * (1 - start)
+        run.duration = media.duration * (1 - start) / media.rate
         run.fillMode = .forwards
         run.isRemovedOnCompletion = false
         line.add(run, forKey: "progress")

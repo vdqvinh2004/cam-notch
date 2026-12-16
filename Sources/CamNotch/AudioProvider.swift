@@ -9,6 +9,7 @@ struct AudioOutput: Identifiable, Equatable {
     let name: String
     var appearance: AudioOutputAppearance = .generic
     var iconURL: URL?
+    var bluetooth = false
 }
 
 struct AudioState: Equatable {
@@ -378,7 +379,8 @@ final class AudioProvider {
             let transport: UInt32? = readScalar(id, address(kAudioDevicePropertyTransportType))
             return AudioOutput(id: id, uid: uid, name: string(id, kAudioObjectPropertyName) ?? tr("Unknown output"),
                                appearance: Self.appearance(transport: transport, terminals: outputTerminals(id, byteCount: streamSize)),
-                               iconURL: iconURL(id))
+                               iconURL: iconURL(id),
+                               bluetooth: transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE)
         }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 

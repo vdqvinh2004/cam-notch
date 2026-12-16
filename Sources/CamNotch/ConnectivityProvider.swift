@@ -112,17 +112,23 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
         if let disconnect = device.register(forDisconnectNotification: self, selector: #selector(bluetoothDisconnected(_:device:))) {
             disconnectNotifications.append(disconnect)
         }
-        refresh()
-        // A device reports its battery a moment after it connects.
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(3))
-            self?.refresh()
-        }
+        refreshAfterChange()
     }
     private func disconnected(_ note: IOBluetoothUserNotification) {
         note.unregister()
         disconnectNotifications.removeAll { $0 === note }
+        refreshAfterChange()
+    }
+    /// A change is announced once it has held for a second, so one sample is not enough: the next would be the minute's
+    /// poll, too late to count as the same change. After 1.2 s it is announced; a device reports its battery seconds later.
+    private func refreshAfterChange() {
         refresh()
+        Task { [weak self] in
+            for delay in [1.2, 1.8, 3.0] {
+                do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+                self?.refresh()
+            }
+        }
     }
     private func unregisterNotifications() {
         connectNotification?.unregister(); connectNotification = nil
@@ -154,8 +160,15 @@ final class ConnectivityProvider: NSObject, CBCentralManagerDelegate {
         if noticesEnabled && !events.isEmpty { changed?(events) }
     }
 
-    /// A device of this name has just connected and its notice is still to come.
-    func arriving(named name: String) -> Bool { devices.contains { $0.name == name && changes.arriving($0.id) } }
+    /// Whether a connection notice is still to come for this Bluetooth output: the device has just connected, or monitoring
+    /// has not seen it yet (AirPods take the output a moment before IOBluetooth reports them connected).
+    func announcesSoon(_ output: AudioOutput) -> Bool {
+        guard output.bluetooth, requested, central?.state == .poweredOn, CBCentralManager.authorization == .allowedAlways else { return false }
+        // CoreAudio's UID for a Bluetooth output starts with the device address; the name is the fallback.
+        let uid = output.uid.lowercased()
+        guard let device = devices.first(where: { uid.hasPrefix($0.id.lowercased()) || $0.name == output.name }) else { return true }
+        return changes.arriving(device.id)
+    }
 
     func stop() {
         requested = false

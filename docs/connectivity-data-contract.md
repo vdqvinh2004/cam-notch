@@ -12,7 +12,7 @@
 - First sample is a baseline: existing connections do not become new-connect notices.
 - An identity-set change must remain present across samples for at least one second before announcement. Transient disconnect/reconnect cycles are suppressed; a stable cycle can produce one disconnect and one connect.
 - A gap over 10 seconds or clock rollback rebaselines without replay. Power/authorization transitions reset history.
-- Battery or name changes alone never produce connect notices. Multiple changes in one sample become an aggregate notice. Notice kind `connectivity` has priority below battery/calendar but above routine HUD. Audio-output notices wait behind the connection presentation and receive their own visible interval, with latest-output coalescing and a bounded queue lifetime.
+- Battery or name changes alone never produce connect notices. Multiple changes in one sample become an aggregate notice. Notice kind `connectivity` queues behind battery/calendar warnings and ahead of other announcements (see `notice-arbitration.md`). An output switch to a Bluetooth device that monitoring has not yet reported connected is left to its connection notice, so connecting AirPods shows one notice.
 - Connection state is independent of current audio route. Existing CoreAudio output notices remain separate; this provider never claims a connected device is the active output.
 
 ## Connection presentation
