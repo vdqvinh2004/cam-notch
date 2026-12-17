@@ -34,3 +34,16 @@ import Testing
     #expect(initial == 0)
     #expect(started == 1)
 }
+
+@Test func calendarMilestonesStopAtDeliveredCapacity() {
+    var gate = CalendarMilestones()
+    let base = Date(timeIntervalSince1970: 10_000)
+    _ = gate.observe([], at: base, leadMinutes: 0)
+    var total = 0
+    for tick in 1...8 {
+        let now = base.addingTimeInterval(Double(tick))
+        let events = (0..<100).map { CalendarMilestones.Event(id: "e\(tick)-\($0)", start: now.addingTimeInterval(-0.5), end: now) }
+        total += gate.observe(events, at: now, leadMinutes: 0).reduce(0) { $0 + $1.count }
+    }
+    #expect(total == 2048) // 8 ticks × 300 fresh deadlines, but delivered keys stop at the bound
+}

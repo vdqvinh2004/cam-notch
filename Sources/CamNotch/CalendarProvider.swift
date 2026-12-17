@@ -21,9 +21,24 @@ struct CalendarEntry: Identifiable, Equatable {
     let meetingURL: URL?
 }
 
+/// The timed entries `CalendarMilestones` observes every tick, rebuilt only when the ordered timed ids or dates change.
+/// Keeps no copy of the entries, so titles, links and colours are not retained here.
+struct CalendarMilestoneInput {
+    private(set) var events: [CalendarMilestones.Event] = []
+
+    /// Returns whether the events were rebuilt.
+    @discardableResult mutating func update(_ entries: [CalendarEntry]) -> Bool {
+        let timed = entries.lazy.filter { !$0.allDay }
+        guard !events.elementsEqual(timed, by: { $0.id == $1.id && $0.start == $1.start && $0.end == $1.end }) else { return false }
+        events = Array(timed.map { CalendarMilestones.Event(id: $0.id, start: $0.start, end: $0.end) })
+        return true
+    }
+}
+
 @MainActor @Observable
 final class CalendarProvider {
-    private(set) var entries: [CalendarEntry] = []
+    private(set) var entries: [CalendarEntry] = [] { didSet { milestoneInput.update(entries) } }
+    @ObservationIgnored private(set) var milestoneInput = CalendarMilestoneInput()
     private(set) var upcomingHiddenCount = 0
     private(set) var authorized = false
     private(set) var requesting = false

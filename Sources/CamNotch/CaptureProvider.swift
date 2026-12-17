@@ -45,6 +45,20 @@ final class CaptureProvider {
     /// Calls and captures that just stopped, kept a moment in case they resume (`CaptureResume.interruption`).
     @ObservationIgnored private var stopped: [CaptureResume] = []
     @ObservationIgnored private var readingClock = false
+    /// Off when nothing shows screen recording: the indicator is then never read, and what was seen is dropped at once so
+    /// turning it back on cannot bring old state back.
+    @ObservationIgnored var watchesScreen = true {
+        didSet {
+            guard watchesScreen != oldValue else { return }
+            screenSession += 1
+            if !watchesScreen, state.screen { state.screen = false; screenSince = nil }
+        }
+    }
+    /// Bumped each time `watchesScreen` changes, so a read begun in an earlier on or off spell cannot set the screen.
+    @ObservationIgnored private var screenSession = 0
+    /// The system reads, replaced by tests: the screen-recording indicator, and the microphone, camera and calling app.
+    @ObservationIgnored var screenReader: @Sendable () -> Bool = { CaptureProvider.screenWatched() }
+    @ObservationIgnored var deviceReader: @Sendable (_ excluding: pid_t) -> CaptureState = { CaptureProvider.read(excluding: $0) }
     private static let resumeKey = "capture.resume.v1"
 
     init(resume defaults: UserDefaults? = nil) {
@@ -66,7 +80,8 @@ final class CaptureProvider {
         #if CAMNOTCH_QA
         if Self.qaFrozen { return }
         #endif
-        let screen = Self.screenWatched()
+        guard watchesScreen else { return }
+        let screen = screenReader()
         guard screen != state.screen, !reading else { return }
         var next = state; next.screen = screen
         apply(next)
@@ -80,15 +95,20 @@ final class CaptureProvider {
         guard !reading else { again = true; return }
         reading = true
         let own = ProcessInfo.processInfo.processIdentifier
-        let started = generation
+        let started = generation, session = screenSession
+        let devices = deviceReader, screen = watchesScreen ? screenReader : nil
         Task.detached(priority: .utility) { [weak self] in
-            let next = Self.read(excluding: own)
-            await self?.finishRead(next, started: started)
+            var next = devices(own)
+            next.screen = screen?() ?? false
+            await self?.finishRead(next, started: started, session: session)
         }
     }
 
-    private func finishRead(_ next: CaptureState, started: Int) {
+    private func finishRead(_ next: CaptureState, started: Int, session: Int) {
         guard started == generation else { return }
+        var next = next
+        // Screen turned off (or off and on) while this read was under way: keep the devices, not its screen sample.
+        if session != screenSession || !watchesScreen { next.screen = state.screen }
         apply(next)
     }
 
@@ -167,7 +187,7 @@ final class CaptureProvider {
     nonisolated private static func read(excluding own: pid_t) -> CaptureState {
         let camera = cameraRunning()
         let facing = camera && NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.FaceTime").contains(where: \.isActive)
-        return CaptureState(microphone: CaptureApps.owners(of: microphoneClients(excluding: own)), camera: camera, screen: screenWatched(),
+        return CaptureState(microphone: CaptureApps.owners(of: microphoneClients(excluding: own)), camera: camera,
                             calling: facing ? "com.apple.FaceTime" : nil)
     }
 

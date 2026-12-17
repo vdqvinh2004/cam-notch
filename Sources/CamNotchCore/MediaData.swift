@@ -51,10 +51,7 @@ public struct MediaData: Equatable, Sendable {
         let playbackRate = MediaValue.number(raw["playbackRate"], range: 0...16) ?? 0
         playing = MediaValue.bool(raw["playing"]) ?? (playbackRate > 0)
         rate = playbackRate > 0 ? playbackRate : 1 // paused reports 0; the speed matters only while playing
-        if let text = raw["artworkData"] as? String, text.utf8.count <= 7 * 1_024 * 1_024,
-           let data = Data(base64Encoded: text), data.count <= 5 * 1_024 * 1_024 {
-            artwork = data
-        }
+        artwork = MediaValue.artwork(raw["artworkData"])
         // A timestamp from the future (clock skew) would freeze progress; one from far in the past is fine.
         let stamp = MediaValue.number(raw["timestampEpochMicros"], range: 0...4_102_444_800_000_000).map { Date(timeIntervalSince1970: $0 / 1_000_000) }
         sampledAt = stamp.map { min($0, now) } ?? now
@@ -79,7 +76,7 @@ public struct MediaData: Equatable, Sendable {
 }
 
 /// Folds the adapter's `stream` output (one JSON object per line) into the current state: a full payload replaces it,
-/// a diff updates it, and a null value removes a key.
+/// a diff updates it, and a null value removes a key. Keep artwork decoded in `last`, not as base64 in `state`.
 public struct MediaAdapterStream {
     private var state: [String: Any] = [:]
     private var last: MediaData?
@@ -88,9 +85,17 @@ public struct MediaAdapterStream {
     /// The new state, or nil when the line is not a valid data update (it is then ignored).
     public mutating func apply(_ line: Data, at now: Date = Date()) -> MediaData? {
         guard let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
-              object["type"] as? String == "data", let payload = object["payload"] as? [String: Any] else { return nil }
+              object["type"] as? String == "data", var payload = object["payload"] as? [String: Any] else { return nil }
         let before = state
-        if MediaValue.bool(object["diff"]) == true {
+        let diff = MediaValue.bool(object["diff"]) == true
+        let sent = payload.removeValue(forKey: "artworkData")
+        // Only a diff without the key inherits artwork. Null or invalid replacements clear it.
+        var artwork = last?.artwork
+        if !diff || sent != nil {
+            let decoded = MediaValue.artwork(sent)
+            if decoded != artwork { artwork = decoded }
+        }
+        if diff {
             for (key, value) in payload {
                 if value is NSNull { state.removeValue(forKey: key) } else { state[key] = value }
             }
@@ -107,16 +112,18 @@ public struct MediaAdapterStream {
             state["timestampEpochMicros"] = NSNumber(value: (now.timeIntervalSince1970 * 1_000_000).rounded(.down))
             data = MediaData(adapter: state, at: now)
         }
+        data.artwork = artwork
         last = data
         return data
     }
 
     /// A seek the app sent: later lines that carry no fresh position continue from there, not from before the seek.
     public mutating func seeked(to seconds: Double, at now: Date = Date()) {
-        guard last != nil else { return }
+        guard let previous = last else { return }
         state["elapsedTimeMicros"] = NSNumber(value: (seconds * 1_000_000).rounded(.down))
         state["timestampEpochMicros"] = NSNumber(value: (now.timeIntervalSince1970 * 1_000_000).rounded(.down))
         last = MediaData(adapter: state, at: now)
+        last?.artwork = previous.artwork
     }
 }
 
@@ -133,6 +140,11 @@ private enum MediaValue {
     static func integer(_ raw: Any?) -> Int? {
         guard let value = number(raw, range: Double(Int32.min)...Double(Int32.max)), value.rounded(.towardZero) == value else { return nil }
         return Int(value)
+    }
+    static func artwork(_ raw: Any?) -> Data? {
+        guard let text = raw as? String, text.utf8.count <= 7 * 1_024 * 1_024,
+              let data = Data(base64Encoded: text), data.count <= 5 * 1_024 * 1_024 else { return nil }
+        return data
     }
     static func bool(_ raw: Any?) -> Bool? {
         guard let number = raw as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else { return nil }

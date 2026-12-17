@@ -38,13 +38,20 @@ final class MediaProvider {
     @ObservationIgnored private let adapter: Adapter?
     @ObservationIgnored private var process: Process?
     @ObservationIgnored private var stream = MediaAdapterStream()
-    @ObservationIgnored private var buffer = Data()
+    @ObservationIgnored private var lines = MediaLineBuffer()
     @ObservationIgnored private var restart: Task<Void, Never>?
     @ObservationIgnored private var failures = 0
     @ObservationIgnored private var running = false
-    @ObservationIgnored private var artworkTask: Task<Void, Never>?
+    /// `snapshot.artwork` to a 256-px thumbnail off the main thread, at most one decode running and one waiting.
+    @ObservationIgnored private let artwork = ArtworkScheduler<ArtworkThumbnail> { ArtworkThumbnail($0) }
 
-    init(adapter: Adapter? = .bundled()) { self.adapter = adapter }
+    init(adapter: Adapter? = .bundled()) {
+        self.adapter = adapter
+        artwork.deliver = { [weak self] image in
+            self?.artworkImage = image.map { NSImage(cgImage: $0.image, size: NSSize(width: $0.image.width, height: $0.image.height)) }
+            self?.artworkTint = image?.tint.map { Color(cgColor: $0) }
+        }
+    }
 
     func start() {
         running = true
@@ -55,6 +62,7 @@ final class MediaProvider {
         running = false
         restart?.cancel(); restart = nil
         process?.terminate(); process = nil
+        artwork.cancel()
     }
 
     /// Starts the stream again, for the person's Refresh.
@@ -86,7 +94,8 @@ final class MediaProvider {
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.ended(id) } }
         }
         stream = MediaAdapterStream()
-        buffer = Data()
+        lines.reset()
+        artwork.cancel()
         do {
             try process.run()
             self.process = process
@@ -98,38 +107,24 @@ final class MediaProvider {
 
     private func receive(_ data: Data, from id: ObjectIdentifier) {
         guard let process, ObjectIdentifier(process) == id, !data.isEmpty else { return }
-        buffer.append(data)
-        while let end = buffer.firstIndex(of: 0x0A) {
-            let line = buffer[buffer.startIndex..<end]
-            buffer.removeSubrange(buffer.startIndex...end)
-            if let value = stream.apply(Data(line)) { apply(value) }
+        lines.append(data)
+        // A line over 16 MiB (artwork is a few hundred kB) is skipped through its newline; the next full payload recovers.
+        while let line = lines.next() {
+            if let value = stream.apply(line) { apply(value) }
         }
-        // shortcut: a line over 16 MB (artwork is a few hundred kB) is dropped whole; the next full payload recovers.
-        if buffer.count > 16 * 1_024 * 1_024 { buffer.removeAll() }
     }
 
     private func apply(_ value: MediaData) {
         failures = 0
         let previous = snapshot
         snapshot = value
-        if previous.artwork != value.artwork { decodeArtwork(value.artwork) }
+        artwork.show(value.artwork)
         if value.playing { pausedSince = nil } else if pausedSince == nil { pausedSince = Date() }
         status = value.title.isEmpty ? .empty : .ready
         if previous.sourceBundleID != value.sourceBundleID {
             sourceApp = value.sourceBundleID.flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
         }
         changed?(previous, value)
-    }
-
-    private func decodeArtwork(_ data: Data?) {
-        artworkTask?.cancel()
-        guard let data else { artworkImage = nil; artworkTint = nil; return }
-        artworkTask = Task { [weak self] in
-            let image = await Task.detached(priority: .userInitiated) { ArtworkThumbnail(data) }.value
-            guard !Task.isCancelled, let self else { return }
-            self.artworkImage = image.map { NSImage(cgImage: $0.image, size: NSSize(width: $0.image.width, height: $0.image.height)) }
-            self.artworkTint = image?.tint.map { Color(cgColor: $0) }
-        }
     }
 
     /// The stream ends when perl or the adapter fails, or after sleep; restart with backoff. Three quick failures
@@ -139,7 +134,7 @@ final class MediaProvider {
         process = nil
         guard running else { return }
         failures += 1
-        if failures >= 3 { status = .unavailable; snapshot = .empty; sourceApp = nil }
+        if failures >= 3 { status = .unavailable; snapshot = .empty; sourceApp = nil; artwork.show(nil) }
         let delay = min(60.0, pow(2, Double(failures)))
         restart = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(delay)) } catch { return }

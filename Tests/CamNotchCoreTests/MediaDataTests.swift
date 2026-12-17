@@ -104,3 +104,50 @@ private func line(_ object: [String: Any]) throws -> Data { try JSONSerializatio
                                           at: start.addingTimeInterval(21)))
     #expect(abs(later.position(at: start.addingTimeInterval(22)) - 103) < 0.001)
 }
+
+@Test func streamArtworkFollowsTheLinesThatCarryIt() throws {
+    var stream = MediaAdapterStream()
+    let start = Date(timeIntervalSince1970: 1_000)
+    let art = Data([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]), other = Data([9, 8, 7])
+    func apply(_ diff: Bool, _ payload: [String: Any], at seconds: Double = 0) throws -> MediaData {
+        try #require(stream.apply(try line(["type": "data", "diff": diff, "payload": payload]), at: start.addingTimeInterval(seconds)))
+    }
+    #expect(try apply(false, ["title": "One", "playing": true, "artworkData": art.base64EncodedString(),
+                              "elapsedTimeMicros": 0, "timestampEpochMicros": start.timeIntervalSince1970 * 1_000_000]).artwork == art)
+    #expect(try apply(true, ["artist": "A"], at: 1).artwork == art)
+    let paused = try apply(true, ["playing": false], at: 10)
+    #expect(paused.artwork == art && abs(paused.position(at: start.addingTimeInterval(20)) - 10) < 0.001)
+    stream.seeked(to: 50, at: start.addingTimeInterval(11))
+    let afterSeek = try apply(true, ["album": "B"], at: 12)
+    #expect(afterSeek.artwork == art && abs(afterSeek.position(at: start.addingTimeInterval(13)) - 50) < 0.001)
+    #expect(try apply(true, ["artworkData": art.base64EncodedString()]).artwork == art)
+    #expect(try apply(false, ["title": "One", "artworkData": art.base64EncodedString()]).artwork == art)
+    #expect(try apply(true, ["artworkData": other.base64EncodedString()]).artwork == other)
+    for invalid in [NSNull(), "not base64!", 42] as [Any] {
+        _ = try apply(true, ["artworkData": art.base64EncodedString()])
+        #expect(try apply(true, ["artworkData": invalid]).artwork == nil)
+        #expect(try apply(true, ["title": "Still"]).artwork == nil)
+    }
+    _ = try apply(true, ["artworkData": art.base64EncodedString()])
+    #expect(try apply(false, ["title": "Two"]).artwork == nil)
+}
+
+@Test func oversizedArtworkReplacementClears() throws {
+    var stream = MediaAdapterStream()
+    let small = Data([1, 2, 3]).base64EncodedString()
+    let big = Data(repeating: 0xAB, count: 5 * 1_024 * 1_024 + 3).base64EncodedString() // under 7 MiB of text, over 5 MiB
+    _ = stream.apply(try line(["type": "data", "diff": false, "payload": ["title": "T", "artworkData": small]]))
+    let replaced = try #require(stream.apply(try line(["type": "data", "diff": true, "payload": ["artworkData": big]])))
+    #expect(replaced.artwork == nil)
+    #expect(MediaData(adapter: ["artworkData": big]).artwork == nil)
+}
+
+@Test func aNewStreamStartsWithoutTheOldArtwork() throws {
+    let art = Data([4, 5, 6]).base64EncodedString()
+    var stream = MediaAdapterStream()
+    _ = stream.apply(try line(["type": "data", "diff": false, "payload": ["title": "T", "artworkData": art]]))
+    stream = MediaAdapterStream() // as MediaProvider does on reconnect
+    let first = try #require(stream.apply(try line(["type": "data", "diff": true, "payload": ["title": "T"]])))
+    #expect(first.artwork == nil)
+    #expect(stream.apply(try line(["type": "data", "diff": false, "payload": ["title": "T", "artworkData": art]]))?.artwork == Data([4, 5, 6]))
+}

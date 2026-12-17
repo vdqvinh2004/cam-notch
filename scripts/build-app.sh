@@ -17,10 +17,13 @@ sdk_flags="-Xlinker -platform_version -Xlinker macos -Xlinker 15.0 -Xlinker $(xc
 # QA builds only: CAMNOTCH_SWIFT_FLAGS=-DCAMNOTCH_QA compiles Sources/CamNotch/QAScene.swift (staged states for screenshots).
 for flag in ${CAMNOTCH_SWIFT_FLAGS:-}; do sdk_flags="$sdk_flags -Xswiftc $flag"; done
 clang_paths=""
+icon_flags=""
 if [ "$configuration" = release ]; then
     # A published binary must not carry the builder's home folder: map this checkout to "." and drop local symbols.
     sdk_flags="$sdk_flags -Xswiftc -file-prefix-map -Xswiftc $PWD=. -Xlinker -oso_prefix -Xlinker $PWD -Xlinker -S -Xlinker -x"
     clang_paths="-ffile-prefix-map=$PWD=."
+    # Smaller Assets.car for the published ZIP; Debug keeps the default compile.
+    icon_flags="--optimization space"
 fi
 swift build -c "$configuration" $sdk_flags
 bin_dir="$(swift build -c "$configuration" $sdk_flags --show-bin-path)"
@@ -38,7 +41,7 @@ done
 chmod 755 "$staged/Contents/MacOS/CamNotch"
 # App icon: a Liquid Glass Assets.car plus an AppIcon.icns fallback, from icon/AppIcon.icon (icon/make-app-icon.swift).
 xcrun actool icon/AppIcon.icon --compile "$staged/Contents/Resources" --platform macosx --minimum-deployment-target 15.0 \
-    --app-icon AppIcon --output-partial-info-plist "$stage/icon.plist" >/dev/null
+    --app-icon AppIcon $icon_flags --output-partial-info-plist "$stage/icon.plist" >/dev/null
 # Now Playing: the vendored mediaremote-adapter (ThirdParty/mediaremote-adapter/README.md). /usr/bin/perl loads this
 # framework; CamNotch never links it. Its BSD licence ships in Resources/Licenses.
 adapter=ThirdParty/mediaremote-adapter

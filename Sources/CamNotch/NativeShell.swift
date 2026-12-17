@@ -149,7 +149,7 @@ final class PanelPresentation {
     /// The activities the Live page lists, hidden ones included (as `pages`).
     func liveRows(in model: AppModel) -> [Live] { candidates(in: model).filter { $0.tab == .live } }
     /// Running activities past the island and the bubble.
-    func overflow(in model: AppModel) -> Int { secondary(in: model) == nil ? 0 : max(0, lives(in: model).count - 2) }
+    func overflow(in model: AppModel) -> Int { max(0, lives(in: model).count - 2) }
     /// Extra width beside the camera for the closed island's wings.
     func restingExtra(in model: AppModel) -> CGFloat { let wings = wings(in: model); return wings.leading + wings.trailing }
     /// The page a notice leads to, if any.
@@ -324,6 +324,9 @@ final class NotchPanelController {
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
     private var appearanceObservation: NSKeyValueObservation?
     private var spaceObservers: [NSObjectProtocol] = []
+    private lazy var fullScreenScheduling = FullScreenScheduling(
+        check: { [weak self] in self?.checkFullScreen() },
+        clear: { [weak self] in if self?.presentation.fullScreen == true { self?.presentation.fullScreen = false } })
     /// Notices suspended (screen sharing, sleep) or a full-screen app the owner keeps the island away from.
     private var away: Bool { model.noticesSuspended || (model.preferences.hideInFullScreen && presentation.fullScreen) }
     private var expandedWidth: CGFloat { min(screen.frame.width, max(520, gap + 150)) }
@@ -370,21 +373,15 @@ final class NotchPanelController {
         observeVisibility()
     }
 
-    // A Space or app switch is when a full-screen window comes or goes; check again once its animation has ended.
+    // A Space or app switch is when a full-screen window comes or goes; check again once its animation has ended. Only
+    // while Hide in full-screen apps is on: layout() passes the preference on, which also makes the first check.
     private func watchFullScreen() {
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
             spaceObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    self?.checkFullScreen()
-                    Task { @MainActor [weak self] in
-                        try? await Task.sleep(for: .milliseconds(800))
-                        self?.checkFullScreen()
-                    }
-                }
+                MainActor.assumeIsolated { self?.fullScreenScheduling.switched() }
             })
         }
-        checkFullScreen()
     }
     private func checkFullScreen() {
         guard !stopped else { return }
@@ -415,12 +412,14 @@ final class NotchPanelController {
 
     func layout(animated: Bool = true) {
         guard !stopped else { return }
+        fullScreenScheduling.setEnabled(model.preferences.hideInFullScreen)
         // Without the auxiliary behaviour macOS keeps the panel out of full-screen Spaces.
         let behavior: NSWindow.CollectionBehavior = model.preferences.hideInFullScreen
             ? [.canJoinAllSpaces, .stationary, .ignoresCycle]
             : [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         if panel.collectionBehavior != behavior { panel.collectionBehavior = behavior; cameraSentinel?.collectionBehavior = behavior }
-        let live = presentation.live(in: model)
+        // Read once per pass: nothing below changes the activities before the bubble reads them again.
+        let lives = presentation.lives(in: model), live = lives.first
         let notice = model.notices.current != nil
         let cameraEnabled = !detached && model.preferences.expandOnHover && !away
         let resting = !notice && live == nil && !presentation.pinned
@@ -441,8 +440,8 @@ final class NotchPanelController {
             let noticeRow = notice && !compactNotice && !expanded
             // Over the bubble only the bubble grows: a growing island would push the bubble from under the pointer.
             let hover = ((presentation.pointerInside && !presentation.bubbleHovered) || cameraPeek) && !expanded
-            let restingWidth = gap + presentation.restingExtra(in: model)
             let wings = presentation.wings(in: model)
+            let restingWidth = gap + (wings.leading + wings.trailing) // as restingExtra, so the sum is bit-identical
             let winged = live != nil || compactNotice
             shift.destination = !expanded && !noticeRow && winged ? (wings.trailing - wings.leading) / 2 : 0
             let width = expanded ? expandedWidth : (noticeRow ? max(320, restingWidth) : (winged ? restingWidth : gap + 28)) + (hover ? 18 : 0)
@@ -454,7 +453,7 @@ final class NotchPanelController {
             if !panel.isVisible { setWindow(seed); apply(seed); panel.orderFrontRegardless() }
         }
         // The second activity sits to the right of the island; the window widens on that side only.
-        let bubble = !closing && !presentation.expanded && !notice && presentation.secondary(in: model) != nil
+        let bubble = !closing && !presentation.expanded && !notice && lives.count > 1
         let extra = bubble ? NotchView.bubbleDiameter(topHeight) + 6 : 0
         // The window grows at once to hold a shifted island and shrinks only when the motion settles.
         let covered = { (x: CGFloat) in abs(x - self.windowOffset) <= self.windowLean + 0.5 }
@@ -696,6 +695,7 @@ final class NotchPanelController {
         cameraSentinel?.close(); cameraSentinel = nil
         appearanceObservation = nil
         spaceObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }; spaceObservers = []
+        fullScreenScheduling.stop()
         presentation.stop(); panel.close()
     }
 }

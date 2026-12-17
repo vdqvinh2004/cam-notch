@@ -81,8 +81,10 @@ public struct CalendarMilestones: Sendable {
         for event in (Array(snapshot.values) + justEnded) where !event.id.isEmpty && event.id.utf8.count <= 1024 && event.end >= event.start {
             for (stage, deadline) in [(Stage.upcoming, event.start.addingTimeInterval(-Double(min(120, max(0, leadMinutes))) * 60)),
                                       (.starting, event.start), (.ended, event.end)] {
+                // Most deadlines fall outside the window, so check it before building the key string.
+                guard deadline > last, deadline <= now, delivered.count < 2048 else { continue }
                 let key = "\(event.id)|\(stage.rawValue)|\(deadline.timeIntervalSinceReferenceDate)"
-                guard deadline > last, deadline <= now, delivered[key] == nil, delivered.count < 2048 else { continue }
+                guard delivered[key] == nil else { continue }
                 delivered[key] = now
                 counts[stage, default: 0] += 1
             }

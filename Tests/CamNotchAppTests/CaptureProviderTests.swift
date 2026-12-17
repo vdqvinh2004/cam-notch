@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import CamNotch
 
@@ -145,4 +146,125 @@ private func video(_ elapsed: TimeInterval?) -> CallClockReader.Reading {
     provider.apply(CaptureState(camera: true, calling: "com.apple.FaceTime"), at: start + 200)
     provider.apply(CaptureState(), at: start + 205)
     #expect(provider.call == nil && !provider.callRinging)
+}
+
+/// Counts the system reads a provider makes; the readers are fakes, so no device, screen or audio API is called.
+private final class Reads: Sendable {
+    let screen = Mutex(0), devices = Mutex(0), screenOn = Mutex(true)
+    var counts: (screen: Int, devices: Int) { (screen.withLock { $0 }, devices.withLock { $0 }) }
+}
+
+@MainActor private func counted(_ reads: Reads, microphone: [String] = ["us.zoom.xos"]) -> CaptureProvider {
+    let provider = CaptureProvider()
+    provider.screenReader = { reads.screen.withLock { $0 += 1 }; return reads.screenOn.withLock { $0 } }
+    provider.deviceReader = { _ in reads.devices.withLock { $0 += 1 }; return CaptureState(microphone: microphone) }
+    return provider
+}
+
+/// Waits for `refresh`'s detached read to land; bounded so a wedged read fails instead of hanging.
+@MainActor private func settle(_ done: () -> Bool) async {
+    for _ in 0..<1_000 where !done() { try? await Task.sleep(for: .milliseconds(2)) }
+}
+
+@Suite @MainActor struct CaptureProviderScreenGateTests {
+    @Test func screenOffWithCallsOnReadsNoScreen() async {
+        let reads = Reads()
+        let provider = counted(reads)
+        provider.watchesScreen = false
+        provider.refresh() // startup: the combined read
+        for tick in 1...60 where tick.isMultiple(of: 2) { provider.refreshScreen() } // a minute of the 2 s cadence
+        await settle { provider.call != nil }
+        #expect(provider.call?.app == "us.zoom.xos") // the call still shows
+        #expect(!provider.state.screen && provider.screenSince == nil)
+        #expect(reads.counts == (0, 1)) // was 30 periodic + 1 combined screen reads
+    }
+
+    @Test func screenOnKeepsEveryRead() async {
+        let reads = Reads()
+        let provider = counted(reads)
+        provider.refresh()
+        await settle { provider.call != nil }
+        #expect(provider.state.screen && provider.screenSince != nil)
+        for tick in 1...60 where tick.isMultiple(of: 2) { provider.refreshScreen() }
+        #expect(reads.counts == (31, 1))
+        reads.screenOn.withLock { $0 = false }
+        provider.refreshScreen()
+        #expect(!provider.state.screen && provider.screenSince == nil && reads.counts == (32, 1))
+    }
+
+    @Test func turningScreenOffDropsItAndOnDoesNotRestoreIt() {
+        let reads = Reads()
+        let provider = counted(reads)
+        let start = Date(timeIntervalSince1970: 1_000)
+        provider.apply(CaptureState(microphone: ["us.zoom.xos"], screen: true), at: start)
+        provider.watchesScreen = false
+        #expect(!provider.state.screen && provider.screenSince == nil) // at once, not at the next read
+        #expect(provider.call?.app == "us.zoom.xos" && provider.call?.since == start)
+        provider.refreshScreen()
+        #expect(reads.counts == (0, 0))
+        provider.watchesScreen = true
+        #expect(!provider.state.screen && provider.screenSince == nil) // nothing old comes back
+        provider.refreshScreen() // the next 2 s check reads it afresh
+        #expect(provider.state.screen && provider.screenSince.map { $0 > start } == true && reads.counts == (1, 0))
+    }
+
+    // The toggles below run in the same main-actor turn as `refresh`, so they always land before its result does.
+
+    @Test func aReadBegunBeforeOffThenOnKeepsTheCallButNotTheScreen() async {
+        let reads = Reads()
+        let provider = counted(reads)
+        provider.refresh() // begun while on: its screen sample belongs to the old session
+        provider.watchesScreen = false
+        provider.watchesScreen = true
+        await settle { provider.call != nil }
+        #expect(provider.call?.app == "us.zoom.xos") // the device part still lands
+        #expect(!provider.state.screen && provider.screenSince == nil) // the stale screen part does not
+        provider.refreshScreen() // the next 2 s check is a fresh sample and is taken
+        #expect(provider.state.screen && provider.screenSince != nil)
+    }
+
+    @Test func aReadBegunBeforeOffKeepsTheCallButNotTheScreen() async {
+        let provider = counted(Reads())
+        provider.refresh()
+        provider.watchesScreen = false
+        await settle { provider.call != nil }
+        #expect(provider.call?.app == "us.zoom.xos" && !provider.state.screen && provider.screenSince == nil)
+    }
+
+    @Test func settingTheSameValueKeepsTheRead() async {
+        let reads = Reads()
+        let provider = counted(reads)
+        provider.refresh()
+        provider.watchesScreen = true // no change: the read's screen sample stays valid
+        await settle { provider.call != nil }
+        #expect(provider.state.screen && provider.screenSince != nil && reads.counts == (1, 1))
+    }
+
+    @Test func resetDuringAReadDoesNotBringItBack() async {
+        let reads = Reads()
+        let provider = counted(reads)
+        provider.refresh()
+        provider.reset() // monitoring stops; the read already started runs to the end but is dropped
+        await settle { reads.counts.devices == 1 && reads.counts.screen == 1 }
+        for _ in 0..<20 { try? await Task.sleep(for: .milliseconds(2)) } // bounded wait for its main-actor hop
+        #expect(provider.call == nil && !provider.state.screen && provider.screenSince == nil)
+        provider.refresh() // not stuck reading
+        await settle { provider.call != nil }
+        #expect(provider.call?.app == "us.zoom.xos" && provider.state.screen && reads.counts == (2, 2))
+    }
+
+    @Test func readsQueuedWhileScreenIsOffDoNotWedge() async {
+        let reads = Reads()
+        let provider = counted(reads)
+        provider.watchesScreen = false
+        provider.refresh()
+        provider.refresh() // arrives while the first is under way: queued as one more read
+        provider.refreshScreen()
+        await settle { reads.counts.devices == 2 }
+        await settle { provider.call != nil }
+        provider.refresh() // not stuck reading
+        await settle { reads.counts.devices == 3 }
+        #expect(reads.counts == (0, 3))
+        #expect(!provider.state.screen && provider.call?.app == "us.zoom.xos")
+    }
 }

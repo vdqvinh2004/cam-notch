@@ -71,6 +71,7 @@ final class AppModel {
             if oldValue.transferActivity != preferences.transferActivity, task != nil {
                 if preferences.transferActivity { transfers.start() } else { transfers.stop() }
             }
+            capture.watchesScreen = preferences.screenActivity
             if !watchesCapture { capture.reset() }
         }
     }
@@ -169,6 +170,7 @@ final class AppModel {
             if !DisplaySelection.isValid(value.displayMode) { validated.displayMode = "main" }
             preferences = validated
         } else { preferences = Preferences() }
+        capture.watchesScreen = preferences.screenActivity
         let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("CamNotch", isDirectory: true)
         do {
             let store = try TrayStore(file: trayFile ?? root.appendingPathComponent("tray.json"))
@@ -303,8 +305,7 @@ final class AppModel {
         if notices.expires(at: now) { notices.expire(at: now) }
         calendar.recheckAuthorization()
         if !noticesSuspended, calendar.authorized && !calendar.selectionInvalid {
-            let events = calendar.entries.filter { !$0.allDay }.map { CalendarMilestones.Event(id: $0.id, start: $0.start, end: $0.end) }
-            handleCalendarMilestones(events, at: now)
+            handleCalendarMilestones(calendar.milestoneInput.events, at: now)
         } else { calendarMilestones.reset() }
         if !noticesSuspended && noticePreferences.hourlyChime {
             if hourlyAlerts.observe(at: now, calendar: .current), notices.canPresent(.hourly) {
