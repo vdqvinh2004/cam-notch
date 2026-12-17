@@ -41,6 +41,7 @@ final class MediaProvider {
     @ObservationIgnored private var lines = MediaLineBuffer()
     @ObservationIgnored private var restart: Task<Void, Never>?
     @ObservationIgnored private var failures = 0
+    @ObservationIgnored private var clearing: Task<Void, Never>?
     @ObservationIgnored private var running = false
     /// `snapshot.artwork` to a 256-px thumbnail off the main thread, at most one decode running and one waiting.
     @ObservationIgnored private let artwork = ArtworkScheduler<ArtworkThumbnail> { ArtworkThumbnail($0) }
@@ -61,6 +62,7 @@ final class MediaProvider {
     func stop() {
         running = false
         restart?.cancel(); restart = nil
+        clearing?.cancel(); clearing = nil
         process?.terminate(); process = nil
         artwork.cancel()
     }
@@ -110,21 +112,36 @@ final class MediaProvider {
         lines.append(data)
         // A line over 16 MiB (artwork is a few hundred kB) is skipped through its newline; the next full payload recovers.
         while let line = lines.next() {
-            if let value = stream.apply(line) { apply(value) }
+            if let value = stream.apply(line) { accept(value) }
         }
     }
 
-    private func apply(_ value: MediaData) {
+    /// Players can report an empty item between two tracks. It becomes the state only if nothing follows within a moment,
+    /// so a track change does not drop the player page and bring it back.
+    func accept(_ value: MediaData) {
+        clearing?.cancel(); clearing = nil
+        guard value.title.isEmpty, status == .ready else { apply(value); return }
+        clearing = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(1)) } catch { return }
+            self?.apply(value)
+        }
+    }
+
+    func apply(_ value: MediaData) {
         failures = 0
         let previous = snapshot
         snapshot = value
         artwork.show(value.artwork)
-        if value.playing { pausedSince = nil } else if pausedSince == nil { pausedSince = Date() }
+        notePlayback()
         status = value.title.isEmpty ? .empty : .ready
         if previous.sourceBundleID != value.sourceBundleID {
             sourceApp = value.sourceBundleID.flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
         }
         changed?(previous, value)
+    }
+
+    private func notePlayback() {
+        if snapshot.playing { pausedSince = nil } else if pausedSince == nil { pausedSince = Date() }
     }
 
     /// The stream ends when perl or the adapter fails, or after sleep; restart with backoff. Three quick failures
@@ -152,6 +169,9 @@ final class MediaProvider {
             snapshot.elapsed = snapshot.position(at: now)
             snapshot.sampledAt = now
             snapshot.playing.toggle()
+            // With `playing` off and no pause time the track would stop being live until the stream confirms, and the
+            // expanded island would jump to another page and back.
+            notePlayback()
         }
         run(["send", "\(command.rawValue)"])
     }

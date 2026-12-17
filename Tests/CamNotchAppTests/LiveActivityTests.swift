@@ -65,3 +65,55 @@ import CamNotchCore
     #expect(presentation.live(in: model) == nil)
     #expect(presentation.pages(in: model) == [.files, .weather])
 }
+
+@Test @MainActor func pausingFromTheIslandKeepsThePlayerPage() throws {
+    let (model, _, cleanup) = try fixture()
+    defer { cleanup() }
+    let presentation = PanelPresentation()
+    defer { presentation.stop() }
+    model.media.apply(MediaData(adapter: ["title": "Song", "playing": true]))
+    presentation.expand(tab: .media)
+    #expect(presentation.page(in: model) == .media)
+
+    model.media.send(.togglePlayPause) // before the stream confirms the pause
+    #expect(!model.media.snapshot.playing)
+    #expect(presentation.page(in: model) == .media)
+}
+
+@Test @MainActor func anEmptyItemBetweenTracksDoesNotDropThePlayer() async throws {
+    let (model, _, cleanup) = try fixture()
+    defer { cleanup() }
+    let presentation = PanelPresentation()
+    defer { presentation.stop() }
+    model.media.accept(MediaData(adapter: ["title": "One", "playing": true]))
+    presentation.expand(tab: .media)
+
+    model.media.accept(MediaData(adapter: [:])) // between tracks
+    #expect(model.media.status == .ready)
+    #expect(presentation.page(in: model) == .media)
+    model.media.accept(MediaData(adapter: ["title": "Two", "playing": true]))
+    #expect(model.media.snapshot.title == "Two")
+
+    model.media.accept(MediaData(adapter: [:])) // the player quit: nothing follows
+    try await Task.sleep(for: .milliseconds(1_300))
+    #expect(model.media.status == .empty)
+    #expect(presentation.page(in: model) == .weather)
+}
+
+@Test @MainActor func anUnreadableFocusFileForAMomentKeepsTheKnownState() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let file = directory.appendingPathComponent("Assertions.json")
+    try Data(#"{"data":[{"storeAssertionRecords":[]}]}"#.utf8).write(to: file)
+    let focus = FocusProvider(directory: directory)
+    defer { focus.stop() }
+    focus.start()
+    #expect(focus.snapshot?.active == false)
+
+    try FileManager.default.removeItem(at: file) // mid-replace
+    focus.refresh()
+    #expect(focus.snapshot?.active == false)
+    try await Task.sleep(for: .milliseconds(1_300))
+    #expect(focus.snapshot == nil) // still unreadable: unknown, not off
+}

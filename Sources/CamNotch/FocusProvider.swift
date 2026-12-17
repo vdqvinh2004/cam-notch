@@ -11,6 +11,12 @@ final class FocusProvider {
     @ObservationIgnored var changed: ((FocusSnapshot?, FocusSnapshot?) -> Void)?
     @ObservationIgnored private var watchers: [DispatchSourceFileSystemObject] = []
     @ObservationIgnored private var retry: Task<Void, Never>?
+    @ObservationIgnored private var confirming: Task<Void, Never>?
+    @ObservationIgnored private let directory: URL
+
+    init(directory: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/DoNotDisturb/DB")) {
+        self.directory = directory
+    }
 
     func start() {
         guard !requested else { return }
@@ -25,7 +31,7 @@ final class FocusProvider {
     private func watch() {
         unwatch()
         guard requested else { return }
-        for url in [Self.directory, Self.directory.appendingPathComponent("Assertions.json")] {
+        for url in [directory, directory.appendingPathComponent("Assertions.json")] {
             let fd = open(url.path, O_EVTONLY)
             guard fd >= 0 else { continue }
             let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .extend, .rename, .delete], queue: .main)
@@ -52,14 +58,22 @@ final class FocusProvider {
         watchers.forEach { $0.cancel() }; watchers = []
         retry?.cancel(); retry = nil
     }
-    private static let directory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/DoNotDisturb/DB")
-    private func refresh() {
+    func refresh(confirmed: Bool = false) {
+        confirming?.cancel(); confirming = nil
         let previous = snapshot
-        let directory = Self.directory
-        if let assertions = Self.boundedRead(directory.appendingPathComponent("Assertions.json")) {
-            snapshot = FocusSnapshot.decode(assertions: assertions,
-                configurations: Self.boundedRead(directory.appendingPathComponent("ModeConfigurations.json")))
-        } else { snapshot = nil }
+        let next = Self.boundedRead(directory.appendingPathComponent("Assertions.json")).flatMap {
+            FocusSnapshot.decode(assertions: $0, configurations: Self.boundedRead(directory.appendingPathComponent("ModeConfigurations.json")))
+        }
+        // Focus renames a new file over Assertions.json, and a read in between can fail. A known state becomes unknown only
+        // if it is still unreadable a moment later, so the media and calendar pages it gates do not blink.
+        if next == nil, previous != nil, !confirmed {
+            confirming = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(1)) } catch { return }
+                self?.refresh(confirmed: true)
+            }
+            return
+        }
+        snapshot = next
         if let snapshot {
             status = snapshot.active ? trf("Focus active: %@", snapshot.name ?? tr("Focus")) : tr("Focus off (local assertion state).")
         } else {
@@ -77,6 +91,7 @@ final class FocusProvider {
     }
     func stop() {
         unwatch()
+        confirming?.cancel(); confirming = nil
         requested = false; snapshot = nil
         status = tr("Focus observation is off.")
     }
