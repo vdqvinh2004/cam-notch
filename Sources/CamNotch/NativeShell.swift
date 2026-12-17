@@ -171,6 +171,7 @@ final class PanelPresentation {
     /// A click or tap anywhere on the closed island, as on the Dynamic Island: the notice's or activity's page, the app of an
     /// activity without one, or the island itself when nothing is live.
     func activate(in model: AppModel) {
+        guard pointerBlocked?() != true else { return }
         if let notice = model.notices.current {
             if let tab = noticeTab(in: model) { expand(tab: tab) }
             else if let url = notice.url { NSWorkspace.shared.activateFileViewerSelecting([url]) }
@@ -201,6 +202,8 @@ final class PanelPresentation {
     /// Trackpad haptic for a change the finger on the trackpad causes but does not already feel as a click; the controller
     /// checks the owner's preference.
     @ObservationIgnored var feedback: (() -> Void)?
+    /// True while the pointer must not open the island (Mission Control); set by the panel controller.
+    @ObservationIgnored var pointerBlocked: (() -> Bool)?
     @ObservationIgnored private var hoverTask: Task<Void, Never>?
 
     func expand(tab: ActivityTab? = nil, pinned: Bool = true) {
@@ -319,6 +322,7 @@ final class NotchPanelController {
     private var cameraSentinel: NSPanel?
     private let arming = PointerArming()
     private var cameraHovered = false
+    private var overlayRead: (at: Date, windows: [FullScreenDetection.Window])?
     private var stopped = false
     private var swipe = SwipeRecognizer()
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
@@ -354,6 +358,7 @@ final class NotchPanelController {
         host.sizingOptions = [] // The panel, not SwiftUI's ideal content size, owns the animated bounds.
         panel.contentView = host
         presentation.layout = { [weak self] in self?.layout() }
+        presentation.pointerBlocked = { [weak self] in self.map { $0.pointerBlocked(at: NSEvent.mouseLocation) } ?? false }
         presentation.feedback = { [weak self] in self?.haptic() }
         panel.scroll = { [weak self] event in self?.handleScroll(event) ?? false }
         panel.escape = { [weak self] in
@@ -383,6 +388,58 @@ final class NotchPanelController {
             })
         }
     }
+    /// System overlays the pointer can meet at the notch, read at most twice a second while the pointer moves or the
+    /// island is about to move: windows at the Dock's layer and above (core graphics coordinates).
+    private func overlays() -> [FullScreenDetection.Window] {
+        let now = Date()
+        if let last = overlayRead, now.timeIntervalSince(last.at) < 0.5 { return last.windows }
+        let floor = Int(CGWindowLevelForKey(.dockWindow))
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        let windows = list.compactMap { info -> FullScreenDetection.Window? in
+            guard let layer = info[kCGWindowLayer as String] as? Int, layer >= floor, let pid = info[kCGWindowOwnerPID as String] as? Int32,
+                  let bounds = (info[kCGWindowBounds as String] as? NSDictionary).flatMap({ CGRect(dictionaryRepresentation: $0) }) else { return nil }
+            return FullScreenDetection.Window(layer: layer, ownerPID: pid, bounds: bounds)
+        }
+        overlayRead = (now, windows)
+        return windows
+    }
+
+    /// Core Graphics coordinates: origin at the top left of the main display.
+    private func cg(_ rect: CGRect) -> CGRect {
+        let main = NSScreen.screens.first?.frame.height ?? screen.frame.height
+        return CGRect(x: rect.minX, y: main - rect.maxY, width: rect.width, height: rect.height)
+    }
+
+    /// Mission Control slides the desktops bar under the notch and redraws the screen: a hover there would open the island
+    /// mid-transition, and the spring would run out of step with it.
+    private func missionControlShown() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first?.processIdentifier else { return false }
+        return FullScreenDetection.missionControl(on: cg(screen.frame), windows: overlays(), dockPID: dock,
+                                                  dockLayer: Int(CGWindowLevelForKey(.dockWindow)))
+    }
+
+    /// The pointer cannot reach the island: Mission Control shows, or another app's window above the island takes the
+    /// pointer there (the ⌘⇧5 screenshot overlay, which would otherwise capture an island opened under it).
+    /// Only macOS's own overlays count: a third-party click-through overlay (a dimmer, another notch app) must not
+    /// switch hover off.
+    private func pointerBlocked(at point: CGPoint) -> Bool {
+        missionControlShown() || FullScreenDetection.covers(cg(CGRect(origin: point, size: .zero)).origin,
+                                                            windows: overlays().filter { Self.isSystem($0.ownerPID) },
+                                                            ownPID: ProcessInfo.processInfo.processIdentifier, above: panel.level.rawValue)
+    }
+
+    private static var systemProcesses: [Int32: Bool] = [:]
+    /// The process runs from /System or /usr (screencapture has no bundle, so its path is read).
+    private static func isSystem(_ pid: Int32) -> Bool {
+        if let known = systemProcesses[pid] { return known }
+        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        let path = proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 ? String(cString: buffer) : ""
+        let system = path.hasPrefix("/System/") || path.hasPrefix("/usr/")
+        if systemProcesses.count > 256 { systemProcesses.removeAll() } // pids are reused; keep the table small
+        systemProcesses[pid] = system
+        return system
+    }
+
     private func checkFullScreen() {
         guard !stopped else { return }
         let main = NSScreen.screens.first?.frame.height ?? screen.frame.height
@@ -460,6 +517,9 @@ final class NotchPanelController {
         if extra != windowExtra || !covered(shift.position) || !covered(shift.destination) { windowExtra = extra; setWindow(windowSize, force: true) }
         guard animated, !model.noticesSuspended, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { settle(); return }
         guard displayLink == nil, position != destination || shift.position != shift.destination || closing else { return }
+        // Mission Control redraws the panel out of step with the spring (an island open before it, then left, shrank in
+        // jerks): there the island takes its new size at once.
+        if missionControlShown() { settle(); return }
         // Make room for the whole motion once, so no frame waits on a window resize.
         setWindow(CGSize(width: max(windowSize.width, bounded(destination).width), height: max(windowSize.height, bounded(destination).height)))
         let link = screen.displayLink(target: self, selector: #selector(step(_:)))
@@ -559,9 +619,12 @@ final class NotchPanelController {
         let bubbleRight = island.maxX + presentation.bubbleExtra
         let overBubble = !island.isNull && presentation.bubbleExtra > 0 && presentation.secondary(in: model) != nil
             && reaches(CGRect(x: bubbleRight - diameter, y: panel.frame.maxY - (detached ? 4 : 3) - diameter, width: diameter, height: diameter))
-        let camera = overCamera || (cameraHovered && overIsland)
-        let inside = overCamera || overIsland || overBubble
+        var camera = overCamera || (cameraHovered && overIsland)
+        var inside = overCamera || overIsland || overBubble
         if settling && (camera || inside) { return }
+        if (camera || inside) && !presentation.pointerInside && !cameraHovered && !presentation.expanded && pointerBlocked(at: point) {
+            camera = false; inside = false
+        }
         // Moving between the island and the bubble restarts the wait with the other activity's page (not once open: the
         // open island covers the bubble).
         if inside != presentation.pointerInside || (overBubble != presentation.bubbleHovered && !presentation.expanded) {
@@ -606,6 +669,7 @@ final class NotchPanelController {
     }
 
     private func perform(_ direction: SwipeDirection, expanded: Bool) {
+        guard !pointerBlocked(at: NSEvent.mouseLocation) else { return }
         switch (direction, expanded) {
         case (.down, false): presentation.expand(tab: presentation.live(in: model)?.tab ?? presentation.tab)
         case (.up, false): guard presentation.dismiss(in: model) else { return }

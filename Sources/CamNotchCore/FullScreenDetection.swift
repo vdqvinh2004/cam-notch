@@ -41,4 +41,16 @@ public enum FullScreenDetection {
         }
         return covered && !menuBar
     }
+
+    /// Mission Control (and App Exposé) is a Dock window over the whole display at the Dock's layer; the Dock itself
+    /// never covers the display (seen on macOS 27).
+    public static func missionControl(on screen: CGRect, windows: [Window], dockPID: Int32, dockLayer: Int) -> Bool {
+        windows.contains { $0.ownerPID == dockPID && $0.layer == dockLayer && $0.bounds.contains(screen) }
+    }
+
+    /// Another app's window above `level` under `point`: the pointer is on that window, not on anything below it (seen
+    /// on macOS 27: the ⌘⇧5 screenshot overlay covers the display at layer 1498).
+    public static func covers(_ point: CGPoint, windows: [Window], ownPID: Int32, above level: Int) -> Bool {
+        windows.contains { $0.ownerPID != ownPID && $0.layer > level && $0.bounds.contains(point) }
+    }
 }
