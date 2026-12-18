@@ -3,7 +3,8 @@
 # asset CamNotch-<version>-macos-arm64.zip and its .sha256, signed with the Cam Group's release certificate (there is no
 # Apple Developer ID), so an installed CamNotch accepts the update.
 # Usage: scripts/release.sh [--adhoc]      the version is CFBundleShortVersionString in resources/Info.plist
-# Output: dist/CamNotch-<version>-macos-arm64.zip, its .zip.sha256, and dist/RELEASE_NOTES-<version>.md
+# Output: dist/CamNotch-<version>-macos-arm64.zip and .dmg, each with its .sha256, and dist/RELEASE_NOTES-<version>.md
+# The zip is what installed copies update from; the disk image (CamKit's make-dmg.sh, needs uv) is the first download.
 # Without the release certificate in the keychain the build is refused. --adhoc makes a local test build instead: it is
 # named -ADHOC and its notes say not to publish it. Uploading is a separate, deliberate step (printed at the end).
 set -eu
@@ -94,6 +95,12 @@ ditto -x -k "dist/$NAME.zip" "$BUILD/unzipped"
 verify "$BUILD/unzipped/CamNotch.app"   # the signature must survive the archive
 [ "$(codesign -dvvv "$BUILD/unzipped/CamNotch.app" 2>&1 | sed -n 's/^CDHash=//p')" = "$CDHASH" ] || fail "app changed in the archive"
 SHA="$(cut -d' ' -f1 "dist/$NAME.zip.sha256")"
+
+echo "== Disk image"
+rm -f "dist/$NAME.dmg" "dist/$NAME.dmg.sha256"
+sh .build/checkouts/cam-kit/scripts/make-dmg.sh "$APP" "dist/$NAME.dmg" >/dev/null || fail "disk image"
+( cd dist && shasum -a 256 "$NAME.dmg" > "$NAME.dmg.sha256" )
+DMG_SHA="$(cut -d' ' -f1 "dist/$NAME.dmg.sha256")"
 if [ "$ADHOC" = 1 ]; then CERT_TEXT="none (ad-hoc build)"; else CERT_TEXT="$CERT"; fi
 
 BANNER=""
@@ -138,19 +145,22 @@ the native macOS style.
 | --- | --- |
 | Signing certificate (SHA-1) | $CERT_TEXT |
 | App CDHash | \`$CDHASH\` |
-| Zip SHA-256 | \`$SHA\` |
+| Disk image SHA-256 | \`$DMG_SHA\` |
+| Zip SHA-256 (in-app updates) | \`$SHA\` |
 
 ### Install
-1. Download \`$NAME.zip\`, unzip it and move **CamNotch.app** to \`/Applications\`.
-2. **macOS will refuse the first launch** because the app is not notarized. Open it once, then go to
+1. Download \`$NAME.dmg\` and open it. In the window that appears, drag **CamNotch** onto **Applications**.
+2. Open CamNotch **from Applications**, not from the disk image or Downloads: a copy opened elsewhere runs from a
+   read-only place and cannot update itself.
+3. **macOS will refuse the first launch** because the app is not notarized. Open it once, then go to
    *System Settings › Privacy & Security* and choose **Open Anyway** for CamNotch. Or, in Terminal:
    \`xattr -dr com.apple.quarantine /Applications/CamNotch.app\`
-3. Open CamNotch from the menu bar icon. Calendar, location and Bluetooth are asked for only when you turn those
+4. Open CamNotch from the menu bar icon. Calendar, location and Bluetooth are asked for only when you turn those
    features on.
 
 ### Verify
 \`\`\`sh
-shasum -a 256 $NAME.zip      # must print: $SHA
+shasum -a 256 $NAME.dmg      # must print: $DMG_SHA
 codesign -dvvv /Applications/CamNotch.app 2>&1 | grep CDHash    # $CDHASH
 \`\`\`
 Updates from inside the app are accepted only when they carry this same certificate.
@@ -166,11 +176,13 @@ NOTES
 echo
 echo "Built     dist/$NAME.zip"
 echo "SHA-256   $SHA"
+echo "Built     dist/$NAME.dmg"
+echo "SHA-256   $DMG_SHA"
 echo "CDHash    $CDHASH"
 echo "Notes     dist/RELEASE_NOTES-$VERSION$SUFFIX.md"
 if [ "$ADHOC" != 1 ]; then
   echo
   echo "To publish (after committing and pushing):"
   echo "  git tag v$VERSION && git push origin v$VERSION"
-  echo "  gh release create v$VERSION dist/$NAME.zip dist/$NAME.zip.sha256 --repo vdqvinh2004/cam-notch --title 'CamNotch $VERSION' --notes-file dist/RELEASE_NOTES-$VERSION.md"
+  echo "  gh release create v$VERSION dist/$NAME.zip dist/$NAME.zip.sha256 dist/$NAME.dmg dist/$NAME.dmg.sha256 --repo vdqvinh2004/cam-notch --title 'CamNotch $VERSION' --notes-file dist/RELEASE_NOTES-$VERSION.md"
 fi

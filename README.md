@@ -70,10 +70,11 @@ Also: a File Tray that keeps file references, Mac battery notices, English and T
 Requires **macOS 15 or later on Apple silicon**. CamNotch has no Apple Developer ID, so macOS blocks the first launch.
 You do these steps once.
 
-1. Download `CamNotch-<version>-macos-arm64.zip` from the
+1. Download `CamNotch-<version>-macos-arm64.dmg` from the
    [latest release](https://github.com/vdqvinh2004/cam-notch/releases/latest).
-2. Unzip it and drag **CamNotch.app** to **Applications**.
-3. Open CamNotch. macOS says it cannot verify the app: click **Done**, not *Move to Trash*.
+2. Open it. In the window that appears, drag **CamNotch** onto **Applications**.
+3. Open CamNotch **from Applications**, not from the disk image or Downloads: a copy opened elsewhere
+   cannot update itself. macOS says it cannot verify the app: click **Done**, not *Move to Trash*.
 4. Open **System Settings › Privacy & Security**, scroll down, click **Open Anyway** next to CamNotch and confirm with
    your password. CamNotch opens.
 
@@ -89,10 +90,10 @@ xattr -dr com.apple.quarantine /Applications/CamNotch.app
 <details>
 <summary>Check the download first</summary>
 
-Each release's notes list the zip's SHA-256 and the app's code hash.
+Each release's notes list the disk image's SHA-256 and the app's code hash.
 
 ```sh
-shasum -a 256 ~/Downloads/CamNotch-*-macos-arm64.zip                  # must match the release notes
+shasum -a 256 ~/Downloads/CamNotch-*-macos-arm64.dmg                  # must match the release notes
 codesign -dv --verbose=2 /Applications/CamNotch.app 2>&1 | grep Authority   # Authority=CamLid Release Signing
 ```
 
